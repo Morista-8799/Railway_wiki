@@ -1,0 +1,29 @@
+# Bundled runtimes and dependencies (never commit)
+wiki-static/node_modules/
+wiki-static/bun/
+wiki-engine/php/
+wiki-engine/mediawiki/vendor/
+
+# Generated site (rebuilt from notes/ + wiki-static/wiki/)
+site/
+
+# MediaWiki runtime state: pages live in notes/, not here
+wiki-engine/data/
+wiki-engine/tmp/
+wiki-engine/mediawiki/images/
+wiki-engine/mediawiki/cache/
+
+# MediaWiki core source is upstream; reinstall and reapply the local patches
+# documented in wiki-engine/README.md instead of committing it here
+wiki-engine/mediawiki/
+
+# Local agent / desktop artifacts
+.mem/
+.icon-preview/
+屏幕截图*.png
+
+# Local caches
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

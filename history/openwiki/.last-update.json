@@ -1,0 +1,7 @@
+{
+  "updatedAt": "2026-12-03T13:23:05.565Z",
+  "command": "init",
+  "model": "deepseek-flash",
+  "status": "interrupted",
+  "language": "zh"
+}
