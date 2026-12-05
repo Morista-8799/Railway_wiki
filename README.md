@@ -38,4 +38,5 @@ python tools/build_notes_site.py
 - `history/` 原本是核心仓库的跟踪目录（已在 GitHub），2026-12-04 按「考据跟维基走」整体搬来；
   核心仓库里会显示为已删除，尚未提交或推送。
 - 本工作区 2026-12-05 起有自己的 git 仓库与远端 <https://github.com/Morista-8799/Railway_wiki>。
-  `site/` 是生成物、`wiki-engine/mediawiki/` 是上游源码，二者均不入库（见 `.gitignore`）。
+  `site/` 虽由 `notes/` 生成，但作为可浏览的百科站点**随源码一同发布**；重建后会有 diff。
+  `wiki-engine/mediawiki/` 是上游源码，不入库（见 `.gitignore`）。

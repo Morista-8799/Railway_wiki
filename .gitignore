@@ -4,8 +4,8 @@ wiki-static/bun/
 wiki-engine/php/
 wiki-engine/mediawiki/vendor/
 
-# Generated site (rebuilt from notes/ + wiki-static/wiki/)
-site/
+# site/ is generated from notes/ + wiki-static/wiki/ but is published on purpose:
+# it is the browsable encyclopedia itself. Rebuilds will show up as diffs.
 
 # MediaWiki runtime state: pages live in notes/, not here
 wiki-engine/data/
