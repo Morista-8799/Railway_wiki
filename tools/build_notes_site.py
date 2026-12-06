@@ -1,24 +1,62 @@
 #!/usr/bin/env python3
-"""Build ONE Wikipedia-style static site from notes/ and wiki-static/wiki/.
+"""Build ONE Wikipedia-style static site from notes/ (notes + articles).
 
-Output: site/. Skin assets live in tools/skin/ and are copied to site/assets/.
-No RDF/SPARQL, no network at build time, no backend.
+Output: site/. The skin folder is named by WIKI_SKIN (default ChinaRailwayWiki)
+under tools/skin/; its files are flattened into site/assets/. No RDF/SPARQL,
+no network at build time, no backend.
 """
 from datetime import datetime
 from html import escape
 from pathlib import Path
+import json
 import os
 import re
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "notes"
-ARTICLES = ROOT / "wiki-static" / "wiki"
-SKIN = ROOT / "tools" / "skin"
+ARTICLES = ROOT / "notes" / "articles"
+SKIN_ROOT = ROOT / "tools" / "skin"
+SKIN = SKIN_ROOT / os.environ.get("WIKI_SKIN", "ChinaRailwayWiki")
 OUT = ROOT / "site"
 
 EXTRA_CSS = """
 #search-suggestions{font-size:13px;color:#54595d}
+"""
+
+# 首页专用样式：标题 + 搜索框的落地页，不渲染条目列表
+HOME_CSS = """
+.home-hero{max-width:760px;margin:7vh auto 0;text-align:center}
+.home-mark{margin-bottom:12px}
+.home-mark img{width:72px;height:72px}
+.home-title{font-family:var(--wp-serif);font-size:3.2em;font-weight:700;letter-spacing:.04em;color:#000;border:0;padding:0;margin:0 0 8px}
+.home-tagline{font-size:15px;color:var(--wp-muted);margin:0 0 34px}
+.home-search-wrap{position:relative;max-width:640px;margin:0 auto}
+.home-search{display:flex;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.home-search-input{flex:1 1 auto;min-width:0;padding:14px 18px;font-size:17px;font-family:inherit;color:var(--wp-text);background:#fff;border:2px solid #36c;border-right:0;border-radius:4px 0 0 4px;outline:0}
+.home-search-input:focus{box-shadow:inset 0 0 0 1px #36c}
+.home-search-btn{flex:0 0 auto;padding:0 28px;font-size:16px;font-family:inherit;font-weight:600;color:#fff;background:#36c;border:2px solid #36c;border-radius:0 4px 4px 0;cursor:pointer}
+.home-search-btn:hover{background:#2a4b8d;border-color:#2a4b8d}
+.home-suggestions{position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid var(--wp-border);border-radius:3px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:50;text-align:left}
+.home-suggestions .suggestion-item{padding:10px 16px;font-size:14px}
+.home-stats{margin:26px 0 0;font-size:14px;color:var(--wp-muted)}
+.home-stats b{color:var(--wp-text);font-size:16px}
+.home-quick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:20px;font-size:14px}
+.home-results{max-width:800px;margin:48px auto 0;text-align:left}
+.home-result-list{list-style:none;margin-left:0}
+.home-result-list li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--wp-panel-strong)}
+.home-result-type{font-size:12px;color:var(--wp-muted);white-space:nowrap}
+.home-empty{color:var(--wp-muted);font-size:14px}
+body.wp-color-dark .home-title{color:#eaecf0}
+body.wp-color-dark .home-search-input{background:#202122;color:#eaecf0;border-color:#8ab4f8}
+body.wp-color-dark .home-suggestions{background:#202122;border-color:#54595d}
+body.wp-color-dark .home-search-btn{background:#3b6fbf;border-color:#3b6fbf}
+@media(max-width:900px){
+  .home-hero{margin-top:24px}
+  .home-title{font-size:2.4em}
+  .home-search-input{font-size:15px;padding:12px 14px}
+  .home-search-btn{padding:0 18px;font-size:14px}
+}
 """
 
 _SVG_OPEN = ('<svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -181,7 +219,7 @@ def shell(title, here, inner, counts, source, page_kind="article"):
         + inner +
         '</div>'
         '<footer class="wiki-footer"><p>Powered by the <a href="https://github.com/wazootech/wiki">Wiki CLI</a> · '
-        '源文本：<code>notes/</code> 与 <code>wiki-static/wiki/</code></p></footer>'
+        '源文本：<code>notes/</code>（含 <code>notes/articles/</code>）</p></footer>'
         '</div></main>'
         '<button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" '
         'aria-label="切换为深色模式" title="切换深色 / 浅色">'
@@ -206,7 +244,7 @@ def page_inner(title, meta, body, here, targets, related):
     kind = meta["type"]
     cat = "车站" if kind == "station" else "线路" if kind == "line" else "考据文章"
     if kind == "article":
-        src = f"wiki-static/wiki/{meta['id']}.md"
+        src = f"notes/articles/{meta['id']}.md"
         rows = [("栏目", escape(meta.get("schema:articleSection", ""))), ("源", f"<code>{escape(src)}</code>")]
     else:
         folder = "stations" if kind == "station" else "lines"
@@ -238,9 +276,17 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     assets = OUT / "assets"
     assets.mkdir(exist_ok=True)
-    for src in SKIN.iterdir():
+    # 只复制 WIKI_SKIN 指定的那套皮肤，避免多套皮肤的同名文件互相覆盖。
+    if not SKIN.is_dir():
+        raise SystemExit(f"skin folder not found: {SKIN} "
+                         f"(set WIKI_SKIN to a folder under tools/skin/)")
+    for src in sorted(SKIN.rglob("*")):
         if src.is_file():
             shutil.copyfile(src, assets / src.name)
+    # logo.svg 在 tools/skin/ 根目录，不在皮肤子目录里。
+    logo = SKIN_ROOT / "logo.svg"
+    if logo.is_file():
+        shutil.copyfile(logo, assets / logo.name)
 
     sources = []
     mtimes = {}
@@ -297,23 +343,111 @@ def main():
         index_source = "# 中国铁路百科\n"
         index_body = index_source
     index_title = next((l[2:].strip() for l in index_body.splitlines() if l.startswith("# ")), "中国铁路百科")
-    def entries(pred):
-        return "".join(f'<li><a href="{escape(targets[t])}">{escape(t)}</a></li>'
-                       for t, _, m, _ in sorted(sources, key=lambda x: x[0]) if pred(m))
+    tagline = next((l.strip() for l in index_body.splitlines()[1:] if l.strip()), "")
+
+    # 首页只放标题和搜索框：全部条目内嵌为搜索索引，输入时给建议，回车才出结果列表
+    labels = {"station": "车站", "line": "线路", "article": "考据文章"}
+    rows = sorted(((t, targets[t], labels[m["type"]]) for t, _, m, _ in sources), key=lambda r: r[0])
+    search_data = "[\n" + ",\n".join(
+        "[" + ",".join(json.dumps(x, ensure_ascii=False) for x in r) + "]" for r in rows) + "\n]"
+
     inner = (
-        '<div class="mw-title-row">'
-        f'<h1 class="firstHeading" id="firstHeading">{escape(index_title)}</h1>'
-        '</div>'
-        f'<h2 id="stations">车站（{counts[0]}）</h2><ul>{entries(lambda m: m["type"] == "station")}</ul>'
-        f'<h2 id="lines">线路（{counts[1]}）</h2><ul>{entries(lambda m: m["type"] == "line")}</ul>'
-        f'<h2 id="articles">考据文章（{counts[2]}）</h2><ul>{entries(lambda m: m["type"] == "article")}</ul>')
+        '<section class="home-hero">'
+        '<div class="home-mark"><img src="assets/logo.svg" alt="" width="72" height="72"></div>'
+        f'<h1 class="home-title" id="firstHeading">{escape(index_title)}</h1>'
+        f'<p class="home-tagline">{escape(tagline)}</p>'
+        '<div class="home-search-wrap"><div class="home-search">'
+        '<input type="search" id="homeSearch" class="home-search-input" '
+        'placeholder="搜索车站、线路或考据文章" autocomplete="off" '
+        'oninput="homeOnInput(event)" onkeydown="homeOnKey(event)">'
+        '<button type="button" class="home-search-btn" onclick="homeSubmit()">搜索</button>'
+        '</div><div id="homeSuggestions" class="home-suggestions"></div></div>'
+        '<p class="home-stats">现有 '
+        f'<b>{counts[0]}</b> 座车站 · <b>{counts[1]}</b> 条线路 · <b>{counts[2]}</b> 篇考据文章</p>'
+        '<nav class="home-quick">'
+        '<a href="index.html?cat=station">浏览车站</a>'
+        '<a href="index.html?cat=line">浏览线路</a>'
+        '<a href="index.html?cat=article">考据文章</a>'
+        '<a href="#" onclick="return homeRandom()">随机条目</a>'
+        '<a href="recent.html">最近更改</a>'
+        '</nav></section>'
+        '<section id="searchResults" class="home-results" hidden></section>'
+    )
+
+    home_js = """
+var HOME_DATA=__HOME_DATA__;
+var _box=document.getElementById('homeSuggestions');
+var _input=document.getElementById('homeSearch');
+var _results=document.getElementById('searchResults');
+var _hBox=document.getElementById('search-suggestions');
+var _hInput=document.getElementById('searchInput');
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+});}
+function findRows(q){
+  q=String(q||'').trim().toLowerCase();if(!q)return [];
+  var out=[];for(var i=0;i<HOME_DATA.length;i++){
+    if(HOME_DATA[i][0].toLowerCase().indexOf(q)>=0){out.push(HOME_DATA[i]);if(out.length>=200)break;}
+  }return out;
+}
+function showSuggestions(rows,target){
+  target.replaceChildren();
+  if(!rows.length){target.style.display='none';return;}
+  rows.slice(0,10).forEach(function(r){
+    var item=document.createElement('div');item.className='suggestion-item';
+    var t=document.createElement('span');t.className='suggestion-title';t.textContent=r[0];
+    var s=document.createElement('span');s.className='suggestion-type';s.textContent=r[2];
+    item.appendChild(t);item.appendChild(s);
+    item.onmousedown=function(e){e.preventDefault();location.href=r[1];};
+    target.appendChild(item);
+  });
+  target.style.display='block';
+}
+function renderList(title,rows,limit){
+  limit=limit||500;var shown=rows.slice(0,limit);var html='<h2>'+esc(title)+'</h2>';
+  if(!shown.length){html+='<p class="home-empty">没有找到匹配的条目。</p>';}
+  else{
+    html+='<ul class="home-result-list">';
+    shown.forEach(function(r){html+='<li><a href="'+esc(r[1])+'">'+esc(r[0])+'</a><span class="home-result-type">'+esc(r[2])+'</span></li>';});
+    html+='</ul>';
+    if(rows.length>limit)html+='<p class="home-empty">仅显示前 '+limit+' 条，请输入关键词缩小范围。</p>';
+  }
+  _results.innerHTML=html;_results.hidden=false;
+}
+function applyQuery(){
+  var params=new URLSearchParams(location.search);
+  var q=params.get('q')||'',cat=params.get('cat')||'';
+  if(q){
+    _input.value=q;if(_hInput)_hInput.value=q;
+    var rows=findRows(q);renderList('搜索“'+q+'”（'+rows.length+' 条）',rows);
+  }else if(cat){
+    var names={station:'车站',line:'线路',article:'考据文章'},label=names[cat]||cat;
+    var rows2=HOME_DATA.filter(function(r){return r[2]===label;});
+    renderList(label+'（'+rows2.length+' 条）',rows2);
+  }else{_results.hidden=true;_results.innerHTML='';}
+}
+function homeSubmit(){
+  var q=_input.value.trim();location.href=q?('index.html?q='+encodeURIComponent(q)):'index.html';
+}
+function homeOnInput(e){
+  var q=e.target.value.trim();showSuggestions(findRows(q),_box);
+  if(q){var rows=findRows(q);renderList('搜索“'+q+'”（'+rows.length+' 条）',rows);}
+  else{_results.hidden=true;_results.innerHTML='';}
+}
+function homeOnKey(e){
+  if(e.key==='Enter'){e.preventDefault();homeSubmit();}
+  else if(e.key==='Escape'){_box.style.display='none';}
+}
+function homeRandom(){
+  var r=HOME_DATA[Math.floor(Math.random()*HOME_DATA.length)];if(r)location.href=r[1];return false;
+}
+window.onSearchInput=function(e){showSuggestions(findRows(e.target.value),_hBox);};
+applyQuery();
+""".replace("__HOME_DATA__", search_data)
+
     index = shell(index_title, ".", inner, counts, index_source, page_kind="index")
-    index = index.replace("</body></html>",
-        "<script>(function(){var q=new URLSearchParams(location.search).get('q')||'';"
-        "document.getElementById('searchInput').value=q;if(!q)return;var v=q.toLowerCase();"
-        "document.querySelectorAll('#content li').forEach(function(li){"
-        "li.style.display=li.textContent.toLowerCase().includes(v)?'':'none';});})();</script>"
-        "</body></html>")
+    index = index.replace("</head>", f"<style>{HOME_CSS}</style></head>")
+    index = index.replace("</body></html>", f"<script>{home_js}</script></body></html>")
     (OUT / "index.html").write_text(index, encoding="utf-8", newline="\n")
 
     recent = sorted(sources, key=lambda s: mtimes.get(s[0], 0), reverse=True)[:50]

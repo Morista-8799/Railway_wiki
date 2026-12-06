@@ -1,6 +1,0 @@
-_site/
-.wiki/
-__pycache__/
-*.py[cod]
-.ruff_cache/
-node_modules/

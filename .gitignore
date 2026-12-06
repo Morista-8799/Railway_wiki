@@ -1,21 +1,5 @@
-# Bundled runtimes and dependencies (never commit)
-wiki-static/node_modules/
-wiki-static/bun/
-wiki-engine/php/
-wiki-engine/mediawiki/vendor/
-
-# site/ is generated from notes/ + wiki-static/wiki/ but is published on purpose:
+# site/ is generated from notes/ but is published on purpose:
 # it is the browsable encyclopedia itself. Rebuilds will show up as diffs.
-
-# MediaWiki runtime state: pages live in notes/, not here
-wiki-engine/data/
-wiki-engine/tmp/
-wiki-engine/mediawiki/images/
-wiki-engine/mediawiki/cache/
-
-# MediaWiki core source is upstream; reinstall and reapply the local patches
-# documented in wiki-engine/README.md instead of committing it here
-wiki-engine/mediawiki/
 
 # Local agent / desktop artifacts
 .mem/

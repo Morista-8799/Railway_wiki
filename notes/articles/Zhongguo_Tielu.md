@@ -11,6 +11,7 @@ schema:articleSection: "总览与规则"
 
 - [列车命名方案](Liewu_Mingming_Fangan.md)：名字挂线路／走廊，不挂车次；`naming.db` 退役后文档即权威
 - [京汉铁路](Jinghan_Tielu.md)、[贵昆铁路](Guikun_Tielu.md)、[南浔铁路](Nanxun_Tielu.md)、[丰沙铁路](Fengsha_Tielu.md)：线路史考据条目
+- [大秦铁路](Daqin_Tielu.md)：重载运煤通道的典范条目，含建设沿革、技术体系与运量纪录
 - [railway.db](Railway_db.md)：结构化数据的硬约定（两个里程、前缀三态、TMIS 码、不推断）
 
 ## 口径
