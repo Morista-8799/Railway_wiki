@@ -105,6 +105,8 @@ ICON_FEEDBACK = (_SVG_OPEN + '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.41
                  '<path d="M12 15h.01"/><path d="M12 7v4"/></svg>')
 ICON_INFO = (_SVG_OPEN + '<circle cx="12" cy="12" r="10"/>'
              '<path d="M12 16v-4"/><path d="M12 8h.01"/></svg>')
+ICON_LICENSE = (_SVG_OPEN + '<circle cx="12" cy="12" r="9"/>'
+                '<path d="M14.5 9.5a3.5 3.5 0 1 0 0 5"/></svg>')
 
 
 def parse(path):
@@ -286,13 +288,15 @@ def shell(title, here, inner, counts, source, page_kind="article", infobox=""):
         f'<li><a href="{root}index.html?cat=line">{ICON_LINE}线路</a></li>'
         f'<li><a href="{root}index.html?cat=organization">{ICON_ORG}组织</a></li></ul></div>'
         '<div class="portal mw-side-nav"><h3>工具</h3><ul>'
-        f'<li><a href="https://github.com/Morista-8799/Railway_wiki/issues">{ICON_FEEDBACK}反馈问题</a></li>'
-        f'<li><a href="{root}index.html">{ICON_INFO}关于本站</a></li></ul></div></aside>'
+        f'<li><a href="{root}feedback.html">{ICON_FEEDBACK}反馈问题</a></li>'
+        f'<li><a href="{root}about.html">{ICON_INFO}关于本站</a></li>'
+        f'<li><a href="{root}license.html">{ICON_LICENSE}版权声明</a></li></ul></div></aside>'
         '<main id="content" class="mw-body" role="main"><div class="page-shell layout-wikipedia">'
         '<div id="view-read-content" class="wiki-view-pane">'
         + inner +
         '</div>'
-        '<footer class="wiki-footer"><p>Powered by the <a href="https://github.com/wazootech/wiki">Wiki CLI</a></p></footer>'
+        '<footer class="wiki-footer"><p>Powered by the <a href="https://github.com/wazootech/wiki">Wiki CLI</a>'
+        f' · 本网站内容受 <a href="{root}license.html">CC BY-NC-SA 4.0</a> 协议保护</p></footer>'
         '</div></main>'
         + right_col
         + '<button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" '
@@ -599,7 +603,144 @@ var RANDOM_DATA=__HOME_DATA__;
     recent_source = "# 最近更改\n## 最近更新的条目\n"
     (OUT / "recent.html").write_text(
         shell("最近更改", ".", recent_inner, counts, recent_source), encoding="utf-8", newline="\n")
-    print(f"built {len(sources)} pages + index + random + recent to {OUT.relative_to(ROOT)} "
+
+    # 站点元页面：版权声明、反馈问题、关于本站，与 recent.html 同样由脚本生成。
+    license_inner = (
+        '<div class="mw-title-row">'
+        '<h1 class="firstHeading" id="firstHeading">版权声明</h1></div>'
+        '<h2 id="授权协议">授权协议</h2>'
+        '<p>本网站「中国铁路百科」（<a href="https://cnrail.wiki/">cnrail.wiki</a>）中的原创内容，'
+        '包括但不限于车站与线路条目、组织机构条目、考据文章、排版与设计，'
+        '除另有注明外，依 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" '
+        'target="_blank" rel="noopener">知识共享 署名-非商业性使用-相同方式共享 4.0 国际</a>'
+        '（CC BY-NC-SA 4.0）协议授权。</p>'
+        '<p>协议摘要见 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" '
+        'target="_blank" rel="noopener">中文说明</a>，法律文本见 '
+        '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans" '
+        'target="_blank" rel="noopener">legalcode.zh-hans</a>。</p>'
+        '<h2 id="你可以做什么">你可以做什么</h2>'
+        '<ul><li><b>分享</b>：复制、发布、传播本网站内容。</li>'
+        '<li><b>改编</b>：翻译、节选、改写，或基于本网站内容创作新作品。</li></ul>'
+        '<h2 id="你必须遵守的条件">你必须遵守的条件</h2>'
+        '<ul>'
+        '<li><b>署名（BY）</b>：保留原作者标识，链接到本协议，并注明是否修改了内容。'
+        '推荐写法：「中国铁路百科（https://cnrail.wiki/），依 CC BY-NC-SA 4.0 授权；本文有／无修改」。</li>'
+        '<li><b>非商业性使用（NC）</b>：不得以商业目的或金钱报酬使用本网站内容。</li>'
+        '<li><b>相同方式共享（SA）</b>：若改编本网站内容，衍生作品须以同样的 CC BY-NC-SA 4.0 '
+        '协议（或兼容协议）发布。</li>'
+        '</ul>'
+        '<p>此外，不得附加额外限制，不得暗示本网站授予你超出本协议的权利，'
+        '也不得暗示本网站为你的使用背书。</p>'
+        '<h2 id="不适用部分">不适用部分</h2>'
+        '<p>以下内容不受本协议约束，其权利归各自权利人所有：</p>'
+        '<ul>'
+        '<li>本站引用的第三方资料、图片、表格等，版权归原作者或出版方所有，'
+        '请遵循来源页面的授权条件；</li>'
+        '<li>网站使用的图标（Lucide 素材，ISC 许可）与「Wiki CLI」等第三方软件、商标；</li>'
+        '<li>本站链接指向的外部网站，其内容由各站自行负责。</li>'
+        '</ul>'
+        '<h2 id="免责声明">免责声明</h2>'
+        '<p>本站内容依据公开资料整理，力求准确，但不保证完整无误，也不构成任何专业意见。'
+        '涉及行车、工程、法律等实际用途时，请以官方发布为准。'
+        '使用本站内容所产生的任何后果，本站不承担法律责任。</p>'
+    )
+    (OUT / "license.html").write_text(
+        shell("版权声明", ".", license_inner, counts,
+              "# 版权声明\n## 授权协议\n## 你可以做什么\n## 你必须遵守的条件\n"
+              "## 不适用部分\n## 免责声明\n"),
+        encoding="utf-8", newline="\n")
+
+    feedback_inner = (
+        '<div class="mw-title-row">'
+        '<h1 class="firstHeading" id="firstHeading">反馈问题</h1></div>'
+        '<p>发现内容错误、错别字、失效链接，或对本站有改进建议？欢迎反馈。</p>'
+        '<h2 id="反馈渠道">反馈渠道</h2>'
+        '<p>本站没有后端与评论区，反馈统一通过 GitHub Issues 提交：'
+        '<a href="https://github.com/Morista-8799/Railway_wiki/issues" '
+        'target="_blank" rel="noopener">前往 Issues 提交反馈</a>。</p>'
+        '<p>提交前请先搜索已有 Issue，避免重复；如已有相同问题，可在原 Issue 下补充。</p>'
+        '<h2 id="反馈前请先做">反馈前请先做</h2>'
+        '<ul>'
+        '<li>刷新页面（Ctrl+F5）后再确认一次，排除缓存影响。</li>'
+        '<li>确认不是浏览器设置或网络环境导致的问题。</li>'
+        '<li>准备好涉及的条目名称或页面链接。</li>'
+        '</ul>'
+        '<h2 id="怎样写一条有效的反馈">怎样写一条有效的反馈</h2>'
+        '<ul>'
+        '<li><b>标题</b>：一句话概括，例如「XX站 条目年份错误」。</li>'
+        '<li><b>位置</b>：给出条目名称或完整链接。</li>'
+        '<li><b>问题</b>：说明页面上写了什么、你认为应该是什么。</li>'
+        '<li><b>依据</b>：如有，请附上方志、公报、官方资料等来源链接，便于核实。</li>'
+        '<li><b>截图</b>：涉及显示异常时请附截图与浏览器信息。</li>'
+        '</ul>'
+        '<h2 id="处理范围">处理范围</h2>'
+        '<ul>'
+        '<li><b>内容问题</b>：事实错误、错别字、遗漏、失效链接、分类错误。</li>'
+        '<li><b>技术问题</b>：页面显示异常、搜索或跳转失效、移动端适配问题。</li>'
+        '<li><b>功能建议</b>：新条目需求、界面与交互改进建议。</li>'
+        '</ul>'
+        '<p>以下反馈暂不受理：与本站无关的议题、无法核实的传闻、'
+        '涉及个人隐私或人身攻击的内容，以及要求删除合法公开信息的请求。</p>'
+        '<h2 id="处理流程">处理流程</h2>'
+        '<p>维护者核实后，会在 <code>notes/</code> 中修改对应 Markdown 源文件，'
+        '重新构建站点并发布；处理结果可在原 Issue 中查看。'
+        '紧急或重大错误请直接在 Issue 标题中注明。</p>'
+        '<h2 id="隐私说明">隐私说明</h2>'
+        '<p>Issue 是公开页面，请勿在反馈中提交身份证号、联系方式等敏感个人信息。'
+        '本站不会主动收集访客信息。</p>'
+    )
+    (OUT / "feedback.html").write_text(
+        shell("反馈问题", ".", feedback_inner, counts,
+              "# 反馈问题\n## 反馈渠道\n## 反馈前请先做\n## 怎样写一条有效的反馈\n"
+              "## 处理范围\n## 处理流程\n## 隐私说明\n"),
+        encoding="utf-8", newline="\n")
+
+    about_inner = (
+        '<div class="mw-title-row">'
+        '<h1 class="firstHeading" id="firstHeading">关于本站</h1></div>'
+        '<h2 id="本站是什么">本站是什么</h2>'
+        '<p>中国铁路百科（<a href="https://cnrail.wiki/">cnrail.wiki</a>）'
+        '是一个中文中国铁路主题百科网站，收录车站、线路、组织机构与相关史料，'
+        '目标是提供准确、可核查、便于检索的铁路资料。</p>'
+        '<h2 id="内容范围">内容范围</h2>'
+        f'<p>目前收录 <b>{counts[0]}</b> 座车站、<b>{counts[1]}</b> 条线路、'
+        f'<b>{counts[3]}</b> 个组织机构和 <b>{counts[2]}</b> 篇考据文章。'
+        '可从<a href="index.html">首页</a>搜索或按类别浏览，'
+        '也可用<a href="random.html">随机条目</a>随意翻阅。</p>'
+        '<h2 id="内容从哪里来">内容从哪里来</h2>'
+        '<p>条目依据公开的铁路系统方志、地方志相关章节、学术论文与行业标准整理，'
+        '正文只写确定事实并附编号引用。存在争议的说法、考据过程与待考内容'
+        '不写入发布稿，仅保存在源码仓库的 <code>notes/history/</code> 目录中。</p>'
+        '<h2 id="如何编写">如何编写</h2>'
+        '<p>本站是纯静态站：所有内容以 Markdown 形式存放在 '
+        '<a href="https://github.com/Morista-8799/Railway_wiki" '
+        'target="_blank" rel="noopener">源码仓库</a> 的 <code>notes/</code> 下，'
+        '由构建脚本生成 HTML 后直接发布，没有数据库，也没有服务端程序。</p>'
+        '<h2 id="技术实现">技术实现</h2>'
+        '<p>站点由 Python 标准库脚本生成，构建过程不联网；'
+        '前端为原生 HTML、CSS 与 JavaScript，支持全文搜索、分类浏览、'
+        '随机跳转与深色模式。页面底层基于 '
+        '<a href="https://github.com/wazootech/wiki" target="_blank" rel="noopener">Wiki CLI</a>。</p>'
+        '<h2 id="参与和反馈">参与和反馈</h2>'
+        '<p>发现问题或有建议，请通过<a href="feedback.html">反馈问题</a>页面提交。'
+        '本站内容依 <a href="license.html">CC BY-NC-SA 4.0</a> 协议授权，'
+        '转载与改编请先阅读<a href="license.html">版权声明</a>。</p>'
+        '<h2 id="相关链接">相关链接</h2>'
+        '<ul>'
+        '<li><a href="index.html">首页</a></li>'
+        '<li><a href="recent.html">最近更改</a></li>'
+        '<li><a href="feedback.html">反馈问题</a></li>'
+        '<li><a href="license.html">版权声明</a></li>'
+        '<li><a href="https://github.com/Morista-8799/Railway_wiki" target="_blank" rel="noopener">源码仓库</a></li>'
+        '</ul>'
+    )
+    about_source = ("# 关于本站\n## 本站是什么\n## 内容范围\n## 内容从哪里来\n"
+                    "## 如何编写\n## 技术实现\n## 参与和反馈\n## 相关链接\n")
+    (OUT / "about.html").write_text(
+        shell("关于本站", ".", about_inner, counts, about_source), encoding="utf-8", newline="\n")
+
+    print(f"built {len(sources)} pages + index + random + recent + license + feedback + about "
+          f"to {OUT.relative_to(ROOT)} "
           f"({counts[0]} stations, {counts[1]} lines, {counts[2]} articles, {counts[3]} organizations)")
 
 

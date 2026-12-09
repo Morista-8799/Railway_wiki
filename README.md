@@ -39,7 +39,7 @@ macOS / Linux 用 `python3 tools/build\_notes\_site.py`。只用 Python 标准�
 
 1. 读取 `notes/` 下的 stations／lines／organizations 笔记与 `notes/articles/` 的文章；
 2. 把 `tools/skin/<WIKI\_SKIN>/` 里的皮肤文件和 `tools/skin/logo.svg` 复制到 `site/assets/`；
-3. 覆盖式生成 `site/`：`index.html`（首页，搜索索引内嵌）、`random.html`（随机跳转页，从全部条目抽一条）、`recent.html`（最近更改），以及各条目的 `stations/.../<id>.html`、`lines/.../<id>.html`、`organizations/<单位名>/index.html`、`articles/<文件名>/index.html`。
+3. 覆盖式生成 `site/`：`index.html`（首页，搜索索引内嵌）、`random.html`（随机跳转页，从全部条目抽一条）、`recent.html`（最近更改）、`license.html`（版权声明）、`feedback.html`（反馈问题）、`about.html`（关于本站），以及各条目的 `stations/.../<id>.html`、`lines/.../<id>.html`、`organizations/<单位名>/index.html`、`articles/<文件名>/index.html`。
 
 `site/` 是生成物，**不要手改**。重建后会出现大量 html diff，属正常。
 
