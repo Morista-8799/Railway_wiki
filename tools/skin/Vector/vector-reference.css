@@ -1,0 +1,117 @@
+/* ============================================================
+   Vector 2022 视觉参数参考（参考文件，不会被页面加载）
+   ------------------------------------------------------------
+   来源：MediaWiki 官方 Vector 皮肤 REL1_47 / commit aeafaa0
+         本地包 D:\Yiduo\Downloads\Vector-REL1_47-aeafaa0.tar.gz
+         上游 https://github.com/wikimedia/mediawiki-skins-Vector
+   提取自包内：
+     resources/skins.vector.styles/variables.less
+     resources/skins.vector.styles/typography.less
+     resources/skins.vector.styles/links.less
+     resources/skins.vector.styles/CSSCustomProperties.less
+     resources/skins.vector.styles/layouts/{grid,screen}.less
+     resources/mediawiki.less/vector-2022/mediawiki.skin.variables.less
+
+   为什么不直接套用：
+   1. 官方样式是 LESS，依赖 MediaWiki 核心的 Codex 设计令牌
+      （@spacing-150 / @color-base 等），本皮肤包内无令牌定义，单独编译不过。
+   2. DOM 由 PHP + Mustache 模板生成（skin-vector / vector-* 类名），
+      本站 shell() 生成的是 mw-site-header / mw-search-box /
+      mw-toc-sidebar / page-shell，选择器对不上。
+   3. 本站只加载 wikipedia-modern.css。本文件是参考，改名为
+      wikipedia-modern.css 才会作为皮肤生效。
+
+   颜色说明：Vector 配色走 Codex 令牌（.cdx-mode-light / .cdx-mode-dark
+   mixin 在核心包，不在皮肤包）。本站 wikipedia-modern.css 头部记录的
+   色值已取自 Vector 2022，无需改动：
+     #202122 正文 / #0645ad 链接 / #0b0080 已访问
+     #a2a9b1 边框 / #f8f9fa 面板
+   ============================================================ */
+
+/* ---------- 1. 排印 ---------- */
+:root {
+  /* 字号 */
+  --vector-heading-1: 1.8em;
+  --vector-heading-2: 1.5em;
+  --vector-heading-3: 1.2em;
+  --vector-font-size-reset: 100%;
+  --vector-font-size-footer: 0.75em;        /* 12/16 */
+  --vector-font-size-search-input: 0.8125em; /* 13/16 */
+  --vector-font-size-small: 0.8em;
+
+  /* 行高 */
+  --vector-line-height-xx-small: 1.375;      /* 标题 */
+  --vector-line-height-small: 1.5714285;
+  --vector-line-height-base: 1.6;
+  --vector-line-height-medium: 1.6;
+  --vector-line-height-content: 1.625;       /* 正文，font mode 1 */
+  --vector-line-height-code: 1.3;
+  --vector-line-height-footer-info: 1.4;
+  --vector-line-height-footer-buttons: 2;
+
+  /* 间距 */
+  --vector-paragraph-margin: 0.5em 0 1em;
+  --vector-heading-margin: 0.25em 0;
+  --vector-blockquote-border: 4px;
+  --vector-blockquote-padding: 8px 32px;
+}
+
+/* ---------- 2. 几何 ---------- */
+:root {
+  --vector-max-page-container: 1596px;
+  --vector-max-content-container: 948px;
+  --vector-column-desktop: 196px;            /* 含 gap 共 232px */
+  --vector-column-desktop-wide: 248px;       /* 含 gap 共 284px */
+  --vector-page-pad: 24px;
+  --vector-page-pad-desktop: 44px;
+  --vector-page-pad-desktop-wide: 52px;
+  --vector-header-height: 50px;
+  --vector-grid-gap: 24px;
+  --vector-icon-size: 20px;
+  --vector-search-max-width: 500px;
+  --vector-search-btn-min-width: 28px;
+  --vector-scroll-margin-heading: 75px;
+}
+
+/* ---------- 3. 组件 ---------- */
+:root {
+  --vector-content-box-radius: 4px;
+  --vector-tab-spacing: 8px;
+  --vector-tab-underline-height: 2px;
+  --vector-dropdown-item-height: 32px;
+  --vector-dropdown-padding-x: 16px;
+  --vector-dropdown-padding-y: 16px;
+  --vector-dropdown-item-padding-y: 6px;
+  --vector-toc-item-padding-start: 12px;
+  --vector-toc-toggle-size: 22px;
+}
+
+/* ---------- 4. 本站对照（现值 → Vector 值） ----------
+   排印
+     h1       2em      → 1.8em      本站偏大
+     h2/h3    1.5/1.2  → 同值       一致
+     标题行高 1.25     → 1.375      本站更紧
+     正文行高 1.75     → 1.625      本站更松
+     代码行高 1.5      → 1.3        本站更松
+     段落     0 0 16px → 0.5em 0 1em 本站无上间距
+     页脚     12px     → 12px       一致
+   几何
+     内容列宽 1000px   → 948px      接近
+     侧栏     240px    → 196px      接近
+     顶栏高   60px     → 50px       本站更高
+     左右边距 40px     → 24/44/52px 本站无响应式分档
+     栅格间距 14px     → 24px       本站更紧
+     图标     15px     → 20px       本站更小
+     搜索框   250px    → 500px      本站更窄
+   组件
+     圆角     4px      → 4px        一致
+     页签下划线 无     → 2px
+     下拉项   8px 12px → 32px 高/16px 边距
+     锚点留白 无       → 75px       sticky 顶栏可能遮挡标题
+   --------------------------------------------------- */
+
+/* ---------- 5. 建议采纳（直接抄进 wikipedia-modern.css 即可） ----------
+   body { line-height: 1.625; }
+   .firstHeading { font-size: 1.8em; }
+   h1, h2, h3, h4, h5, h6 { scroll-margin-top: 75px; }
+   ------------------------------------------------------------- */

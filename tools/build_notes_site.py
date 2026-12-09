@@ -16,28 +16,49 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "notes"
 ARTICLES = ROOT / "notes" / "articles"
+ORGANIZATIONS = ROOT / "notes" / "organizations"
 SKIN_ROOT = ROOT / "tools" / "skin"
 SKIN = SKIN_ROOT / os.environ.get("WIKI_SKIN", "ChinaRailwayWiki")
 OUT = ROOT / "site"
 
 EXTRA_CSS = """
-#search-suggestions{font-size:13px;color:#54595d}
+#search-suggestions{font-size:13px;color:var(--wp-muted)}
 """
+
+# 不发布到 HTML 的二级章节：内部考据临时区与参考文献列表。
+# 笔记源文件保持原样，只在构建时剔除。
+SKIP_SECTIONS = ("参考文献", "临时区")
+
+
+def strip_private(body):
+    """剔除正文中不发布的整节，以及散落各处的 `* [n] ...` 引用定义行。"""
+    out, skipping = [], False
+    for line in body.splitlines():
+        if line.startswith("## "):
+            skipping = line[3:].strip() in SKIP_SECTIONS
+            if skipping:
+                continue
+        if skipping or re.match(r"^\*\s*\[\d+\]\s*", line):
+            continue
+        out.append(line)
+    return "\n".join(out)
+
 
 # 首页专用样式：标题 + 搜索框的落地页，不渲染条目列表
 HOME_CSS = """
 .home-hero{max-width:760px;margin:7vh auto 0;text-align:center}
 .home-mark{margin-bottom:12px}
 .home-mark img{width:72px;height:72px}
-.home-title{font-family:var(--wp-serif);font-size:3.2em;font-weight:700;letter-spacing:.04em;color:#000;border:0;padding:0;margin:0 0 8px}
+.home-title{font-family:var(--wp-serif);font-size:3.2em;font-weight:700;letter-spacing:.04em;color:var(--wp-text);border:0;padding:0;margin:0 0 8px}
 .home-tagline{font-size:15px;color:var(--wp-muted);margin:0 0 34px}
 .home-search-wrap{position:relative;max-width:640px;margin:0 auto}
-.home-search{display:flex;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.home-search-input{flex:1 1 auto;min-width:0;padding:14px 18px;font-size:17px;font-family:inherit;color:var(--wp-text);background:#fff;border:2px solid #36c;border-right:0;border-radius:4px 0 0 4px;outline:0}
-.home-search-input:focus{box-shadow:inset 0 0 0 1px #36c}
-.home-search-btn{flex:0 0 auto;padding:0 28px;font-size:16px;font-family:inherit;font-weight:600;color:#fff;background:#36c;border:2px solid #36c;border-radius:0 4px 4px 0;cursor:pointer}
-.home-search-btn:hover{background:#2a4b8d;border-color:#2a4b8d}
-.home-suggestions{position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid var(--wp-border);border-radius:3px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:50;text-align:left}
+.home-search{display:flex;box-shadow:var(--wp-elev)}
+.home-search-input{flex:1 1 auto;min-width:0;padding:14px 18px;font-size:17px;font-family:inherit;color:var(--wp-text);background:var(--wp-surface);border:2px solid var(--wp-primary);border-right:0;border-radius:var(--wp-radius-sm) 0 0 var(--wp-radius-sm);outline:0}
+.home-search-input:focus{box-shadow:inset 0 0 0 1px var(--wp-primary)}
+.home-search-btn{flex:0 0 auto;padding:0 28px;font-size:16px;font-family:inherit;font-weight:600;color:var(--wp-on-primary);background:var(--wp-primary);border:2px solid var(--wp-primary);border-radius:0 var(--wp-radius-sm) var(--wp-radius-sm) 0;cursor:pointer;transition:background-color .2s}
+.home-search-btn:hover{background:var(--wp-primary-hover);border-color:var(--wp-primary-hover)}
+.home-search-btn:active{background:var(--wp-primary-hover);border-color:var(--wp-primary-hover);filter:brightness(.92)}
+.home-suggestions{position:absolute;top:calc(100% + 2px);left:0;right:0;background:var(--wp-surface);border:1px solid var(--wp-border);border-radius:var(--wp-radius-sm);box-shadow:var(--wp-elev);z-index:50;text-align:left}
 .home-suggestions .suggestion-item{padding:10px 16px;font-size:14px}
 .home-stats{margin:26px 0 0;font-size:14px;color:var(--wp-muted)}
 .home-stats b{color:var(--wp-text);font-size:16px}
@@ -47,10 +68,7 @@ HOME_CSS = """
 .home-result-list li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--wp-panel-strong)}
 .home-result-type{font-size:12px;color:var(--wp-muted);white-space:nowrap}
 .home-empty{color:var(--wp-muted);font-size:14px}
-body.wp-color-dark .home-title{color:#eaecf0}
-body.wp-color-dark .home-search-input{background:#202122;color:#eaecf0;border-color:#8ab4f8}
-body.wp-color-dark .home-suggestions{background:#202122;border-color:#54595d}
-body.wp-color-dark .home-search-btn{background:#3b6fbf;border-color:#3b6fbf}
+/* 首页配色全部由 :root / body.wp-color-dark 的变量驱动，无需单独覆盖 */
 @media(max-width:900px){
   .home-hero{margin-top:24px}
   .home-title{font-size:2.4em}
@@ -70,6 +88,23 @@ ICON_RANDOM = (_SVG_OPEN + '<rect x="3" y="3" width="18" height="18" rx="3"/>'
                '<circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"/></svg>')
 ICON_RECENT = (_SVG_OPEN + '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3 9"/><path d="M3 3v6h6"/>'
                '<path d="M12 7.5V12l3 2"/></svg>')
+# 板块图标取自 Lucide 素材库（ISC 许可）：university / route / building-2
+# 来源 https://lucide.dev/icons/ ，24x24 线性图标，与「浏览」区图标同款
+ICON_STATION = (_SVG_OPEN + '<path d="M14 21v-3a2 2 0 0 0-4 0v3"/>'
+                '<path d="M18 12h.01"/><path d="M18 16h.01"/>'
+                '<path d="M22 7a1 1 0 0 0-1-1h-2a2 2 0 0 1-1.143-.359L13.143 2.36a2 2 0 0 0-2.286-.001L6.143 5.64A2 2 0 0 1 5 6H3a1 1 0 0 0-1 1v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"/>'
+                '<path d="M6 12h.01"/><path d="M6 16h.01"/>'
+                '<circle cx="12" cy="10" r="2"/></svg>')
+ICON_LINE = (_SVG_OPEN + '<path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/>'
+             '<circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg>')
+ICON_ORG = (_SVG_OPEN + '<path d="M10 12h4"/><path d="M10 8h4"/>'
+            '<path d="M14 21v-3a2 2 0 0 0-4 0v3"/>'
+            '<path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/>'
+            '<path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg>')
+ICON_FEEDBACK = (_SVG_OPEN + '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>'
+                 '<path d="M12 15h.01"/><path d="M12 7v4"/></svg>')
+ICON_INFO = (_SVG_OPEN + '<circle cx="12" cy="12" r="10"/>'
+             '<path d="M12 16v-4"/><path d="M12 8h.01"/></svg>')
 
 
 def parse(path):
@@ -87,7 +122,14 @@ def parse(path):
     return meta, text[end + 5:]
 
 
-def inline(text, targets, refs=None):
+def md_key(file):
+    stem = file[:-3] if file.endswith(".md") else file
+    parts = [p for p in stem.replace("\\", "/").split("/") if p not in ("", ".", "..")]
+    norm = "/".join(parts)
+    return norm[6:] if norm.startswith("notes/") else norm
+
+
+def inline(text, targets):
     text = escape(text)
     text = re.sub(r"'''(.+?)'''", r"<strong>\1</strong>", text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
@@ -102,21 +144,16 @@ def inline(text, targets, refs=None):
     def md_link(match):
         label, file = match.group(1), match.group(2)
         stem = file[:-3] if file.endswith(".md") else file
-        target = targets.get(stem)
+        target = targets.get(md_key(file)) or targets.get(stem)
         return f'<a href="{escape(target)}">{escape(label)}</a>' if target else escape(label)
 
     text = re.sub(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", wiki_link, text)
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", md_link, text)
-    if refs:
-        def cite(match):
-            n = match.group(1)
-            url = refs.get(n)
-            return f'<sup><a href="{escape(url)}">[{n}]</a></sup>' if url else match.group(0)
-        text = re.sub(r"\[(\d+)\]", cite, text)
+    # [n] 引用标记保留为纯文本，不再生成指向外部链接的上标。
     return text
 
 
-def body_html(body, targets, refs=None):
+def body_html(body, targets):
     out, in_list = [], False
     def close_list():
         nonlocal in_list
@@ -128,43 +165,69 @@ def body_html(body, targets, refs=None):
         if not line:
             close_list()
             continue
-        ref_def = re.match(r"^\*\s*\[(\d+)\]\s*(.*)$", line)
-        if ref_def:
+        if re.match(r"^\*\s*\[\d+\]\s*", line):
             close_list()
-            n = ref_def.group(1)
-            out.append(f'<p id="ref-{n}">[{n}] ' + inline(ref_def.group(2), targets) + '</p>')
             continue
         if line.startswith("## "):
             close_list()
             heading = line[3:]
             out.append(f'<h2 id="{escape(heading)}">{escape(heading)}</h2>')
+        elif line.startswith("### "):
+            close_list()
+            heading = line[4:]
+            out.append(f'<h3 id="{escape(heading)}">{escape(heading)}</h3>')
         elif line.startswith("# ") or line.startswith("|-") or line.startswith("!"):
             continue
         elif line.startswith("|"):
             close_list()
             cells = [c.strip() for c in line.strip("|").split("||")]
-            out.append("<tr>" + "".join("<td>" + inline(c, targets, refs) + "</td>" for c in cells) + "</tr>")
+            out.append("<tr>" + "".join("<td>" + inline(c, targets) + "</td>" for c in cells) + "</tr>")
         elif line.startswith("- "):
             if not in_list:
                 out.append("<ul>")
                 in_list = True
-            out.append("<li>" + inline(line[2:], targets, refs) + "</li>")
+            out.append("<li>" + inline(line[2:], targets) + "</li>")
         else:
             close_list()
-            out.append("<p>" + inline(line, targets, refs) + "</p>")
+            out.append("<p>" + inline(line, targets) + "</p>")
     close_list()
     html = "\n".join(out)
     return re.sub(r"(<tr>.*?</tr>\n)+", lambda m: '<table class="wikitable">' + m.group(0) + "</table>", html, flags=re.S)
 
 
-def shell(title, here, inner, counts, source, page_kind="article"):
+def shell(title, here, inner, counts, source, page_kind="article", infobox=""):
     root = here + "/" if here != "." else ""
-    headings = re.findall(r"^## (.+)$", source, re.M)
+    has_info = "true" if infobox else "false"
+    headings = [h for h in re.findall(r"^## (.+)$", source, re.M)
+                if h.strip() not in SKIP_SECTIONS]
     if not headings:
         headings = ["车站", "线路", "考据文章"]
     # 目录第一行固定为「概述」，指向页首标题；源里的一级标题不再入目录
     toc_items = '<li><a href="#firstHeading">概述</a></li>' + "".join(
         f'<li><a href="#{escape(h)}">{escape(h)}</a></li>' for h in headings)
+    right_col = (
+        '<aside class="mw-right-col">'
+        '<div class="mw-side-search">'
+        '<div class="mw-search-box">'
+        '<button type="button" class="mw-search-btn" onclick="doSearch(null)" '
+        'aria-label="搜索" title="搜索">'
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>'
+        '</button>'
+        '<input type="search" id="searchInput" class="mw-search-input" '
+        'placeholder="搜索百科词条" autocomplete="off" '
+        'oninput="onSearchInput(event)" onkeydown="handleSearchKey(event)">'
+        '</div>'
+        '<div id="search-suggestions" class="search-suggestions" style="display:none"></div>'
+        '</div>'
+        + infobox +
+        '<div id="toc-float" class="toc-float">'
+        '<div class="mw-toc-head"><strong>目录</strong></div>'
+        f'<ul id="toc-list" class="mw-toc-list">{toc_items}</ul>'
+        '</div>'
+        '</aside>'
+    )
     js = (
         "function doSearch(e){if(e)e.preventDefault();var v=document.getElementById('searchInput').value.trim();"
         + f"location.href='{root}index.html'+"
@@ -185,6 +248,21 @@ def shell(title, here, inner, counts, source, page_kind="article"):
         "b.setAttribute('aria-label',dark?'切换为浅色模式':'切换为深色模式');}}"
         "(function(){var c='light';try{c=localStorage.getItem('wp_color')||'light';}catch(e){}"
         "if(c==='dark')document.body.classList.add('wp-color-dark');updateThemeIcon();})();"
+        "(function(){var f=document.getElementById('toc-float');if(!f)return;"
+        "var links=f.querySelectorAll('a'),targets=[];"
+        "for(var i=0;i<links.length;i++){var id=decodeURIComponent(links[i].getAttribute('href').slice(1));"
+        "var el=document.getElementById(id);if(el)targets.push({a:links[i],el:el});}"
+        "function upd(){"
+        "var ib=document.querySelector('.mw-right-col .infobox');"
+        "var ibBottom=ib?ib.getBoundingClientRect().bottom+window.scrollY:0;"
+        "var maxScroll=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);"
+        "f.classList.toggle('toc-visible',!ib||window.scrollY>=ibBottom+200||window.scrollY>=maxScroll-120);"
+        "var cur=null;for(var j=0;j<targets.length;j++){"
+        "if(targets[j].el.getBoundingClientRect().top<=180)cur=targets[j].a;}"
+        "for(var j=0;j<links.length;j++){links[j].classList.toggle('active',links[j]===cur);}}"
+        "var tick=false;window.addEventListener('scroll',function(){if(!tick){tick=true;"
+        "requestAnimationFrame(function(){upd();tick=false;});}},{passive:true});"
+        "window.addEventListener('resize',upd,{passive:true});upd();})();"
     )
     return (
         '<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">'
@@ -193,35 +271,31 @@ def shell(title, here, inner, counts, source, page_kind="article"):
         f'<link rel="stylesheet" href="{root}assets/wikipedia-modern.css?v=54">'
         f'<link rel="icon" href="{root}assets/logo.svg">'
         f'<style>{EXTRA_CSS}</style></head>'
-        f'<body class="wiki-page layout-wikipedia" data-page-kind="{page_kind}">'
-        '<header class="mw-site-header">'
-        f'<a class="mw-brand" href="{root}index.html">'
-        f'<img src="{root}assets/logo.svg" alt="" width="40" height="40">'
-        '<span class="mw-brand-text"><strong>中国铁路百科</strong></span></a>'
-        '<div class="mw-search-box" id="p-search" role="search"><form onsubmit="return doSearch(event)">'
-        '<input type="search" id="searchInput" class="mw-search-input" placeholder="搜索维基" size="36" '
-        'oninput="onSearchInput(event)" onkeydown="handleSearchKey(event)">'
-        '<button class="mw-search-btn" type="submit">搜索</button></form>'
-        '<div id="search-suggestions" class="search-suggestions" style="display:none"></div></div>'
-        '<div class="mw-header-links">'
-        f'<a href="{root}index.html">关于本站</a><a href="{root}index.html">条目索引</a></div>'
-        '</header>'
+        f'<body class="wiki-page layout-wikipedia" data-page-kind="{page_kind}" data-has-infobox="{has_info}">'
         '<div class="mw-layout">'
         '<aside id="mw-navigation" class="mw-toc-sidebar">'
+        f'<a class="mw-brand" href="{root}index.html">'
+        f'<img src="{root}assets/logo.svg" alt="" width="80" height="80">'
+        '<span class="mw-brand-text"><strong>中国铁路百科</strong></span></a>'
         '<div class="portal mw-side-nav"><h3>浏览</h3><ul>'
         f'<li><a href="{root}index.html">{ICON_HOME}首页</a></li>'
-        f'<li><a href="{root}index.html">{ICON_RANDOM}随机条目</a></li>'
+        f'<li><a href="{root}random.html">{ICON_RANDOM}随机条目</a></li>'
         f'<li><a href="{root}recent.html">{ICON_RECENT}最近更改</a></li></ul></div>'
-        '<div class="mw-toc-head"><strong>目录</strong></div>'
-        f'<ul id="toc-list" class="mw-toc-list">{toc_items}</ul></aside>'
+        '<div class="portal mw-side-nav"><h3>板块</h3><ul>'
+        f'<li><a href="{root}index.html?cat=station">{ICON_STATION}车站</a></li>'
+        f'<li><a href="{root}index.html?cat=line">{ICON_LINE}线路</a></li>'
+        f'<li><a href="{root}index.html?cat=organization">{ICON_ORG}组织</a></li></ul></div>'
+        '<div class="portal mw-side-nav"><h3>工具</h3><ul>'
+        f'<li><a href="https://github.com/Morista-8799/Railway_wiki/issues">{ICON_FEEDBACK}反馈问题</a></li>'
+        f'<li><a href="{root}index.html">{ICON_INFO}关于本站</a></li></ul></div></aside>'
         '<main id="content" class="mw-body" role="main"><div class="page-shell layout-wikipedia">'
         '<div id="view-read-content" class="wiki-view-pane">'
         + inner +
         '</div>'
-        '<footer class="wiki-footer"><p>Powered by the <a href="https://github.com/wazootech/wiki">Wiki CLI</a> · '
-        '源文本：<code>notes/</code>（含 <code>notes/articles/</code>）</p></footer>'
+        '<footer class="wiki-footer"><p>Powered by the <a href="https://github.com/wazootech/wiki">Wiki CLI</a></p></footer>'
         '</div></main>'
-        '<button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" '
+        + right_col
+        + '<button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" '
         'aria-label="切换为深色模式" title="切换深色 / 浅色">'
         '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
         'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -236,29 +310,46 @@ def shell(title, here, inner, counts, source, page_kind="article"):
         '</body></html>')
 
 def page_inner(title, meta, body, here, targets, related):
-    refs = {}
-    for n, line in re.findall(r"^\*\s*\[(\d+)\]\s*(.*)$", body, re.M):
-        m = re.search(r"https?://[^\s。；;，,、]+", line)
-        if m:
-            refs[n] = m.group(0).rstrip(".,;)")
     kind = meta["type"]
-    cat = "车站" if kind == "station" else "线路" if kind == "line" else "考据文章"
+    cat = ("车站" if kind == "station" else "线路" if kind == "line"
+           else "组织" if kind == "organization" else "考据文章")
     if kind == "article":
         src = f"notes/articles/{meta['id']}.md"
         rows = [("栏目", escape(meta.get("schema:articleSection", ""))), ("源", f"<code>{escape(src)}</code>")]
+    elif kind == "organization":
+        src = f"notes/organizations/{meta['id']}.md"
+        rows = [("类型", "组织机构"), ("源", f"<code>{escape(src)}</code>")]
     else:
-        folder = "stations" if kind == "station" else "lines"
-        src = f"notes/{folder}/{int(meta['id']) // 1000}/{meta['id']}.md"
-        rows = [("类型", cat), ("id", meta["id"]), ("源", f"<code>{escape(src)}</code>")]
-        for key in ("tmis", "telecode", "station_grade", "status", "km_price"):
-            if key in meta and meta[key] and meta[key] != "NULL":
-                rows.append((key, escape(meta[key])))
-    infobox = '<table class="infobox" style="border-collapse:collapse"><tbody>'
-    infobox += f'<tr><th colspan="2" style="background:#eaecf0;padding:8px">{escape(title)}</th></tr>'
+        rows = []
+        for key, label in (("station_grade", "车站等级"),
+                           ("station_type", "车站类型"),
+                           ("build_year", "始建年份"),
+                           ("telecode", "电报码"),
+                           ("pinyin_abbr", "拼音码"),
+                           ("tmis", "TMIS"),
+                           ("status", "运营状态")):
+            val = meta.get(key)
+            if key == "tmis" and not val:
+                val = meta.get("id")
+            if val and val != "NULL":
+                rows.append((label, escape(str(val))))
+        lat, lng = meta.get("lat"), meta.get("lng")
+        if lat and lng and lat != "NULL" and lng != "NULL":
+            rows.append(("经纬度", f"{escape(lat)}°N<br>{escape(lng)}°E"))
+    infobox = '<table class="infobox"><tbody>'
+    infobox += f'<tr><th colspan="2">{escape(title)}</th></tr>'
     infobox += '<tr><td colspan="2" class="infobox-image">'
     infobox += '<div class="infobox-image-placeholder">暂无图片</div></td></tr>'
-    infobox += "".join(f'<tr><th style="text-align:left;padding:4px 8px">{escape(k)}</th>'
-                       f'<td style="padding:4px 8px">{v}</td></tr>' for k, v in rows)
+    for k, v in rows:
+        parts = v.split("<br>")
+        if len(parts) > 1:
+            infobox += (f'<tr><th rowspan="{len(parts)}" style="text-align:left;padding:4px 8px;vertical-align:middle">{escape(k)}</th>'
+                        f'<td style="padding:4px 8px">{parts[0]}</td></tr>')
+            for part in parts[1:]:
+                infobox += f'<tr><td style="padding:4px 8px">{part}</td></tr>'
+        else:
+            infobox += (f'<tr><th style="text-align:left;padding:4px 8px;vertical-align:middle">{escape(k)}</th>'
+                        f'<td style="padding:4px 8px">{v}</td></tr>')
     infobox += "</tbody></table>"
     catlinks = ('<div class="catlinks"><span class="catlinks-label">分类：</span>'
                 f'<ul class="catlinks-list"><li class="catlinks-item"><a href="{here}/index.html">{cat}</a></li></ul></div>')
@@ -268,8 +359,9 @@ def page_inner(title, meta, body, here, targets, related):
         '<div class="mw-title-row">'
         f'<h1 class="firstHeading" id="firstHeading">{escape(title)}</h1>'
         '</div>'
-        '<article id="article-top">' + infobox + body_html(body, targets, refs) + rel + '</article>'
-        + catlinks)
+        '<article id="article-top">' + body_html(body, targets) + rel + '</article>'
+        + catlinks,
+        infobox)
 
 
 def main():
@@ -289,7 +381,10 @@ def main():
         shutil.copyfile(logo, assets / logo.name)
 
     sources = []
+    md_paths = {}
     mtimes = {}
+    # stations/ 已扁平化为 <站名>.md（lines/ 仍按 id//1000 分目录）；
+    # 两类笔记都靠 frontmatter 的 type/id 识别，不依赖文件名或所在目录。
     for path in sorted(NOTES.glob("**/*.md")):
         if path.name == "README.md":
             continue
@@ -299,7 +394,8 @@ def main():
             continue
         title = meta.get("name", "") + ("站" if kind == "station" else "")
         rel = Path(kind + "s") / str(int(id_) // 1000) / (id_ + ".html")
-        sources.append((title, rel, meta, body))
+        md_paths[str(path.relative_to(NOTES)).replace(os.sep, "/")[:-3]] = str(rel).replace(os.sep, "/")
+        sources.append((title, rel, meta, strip_private(body)))
         mtimes[title] = path.stat().st_mtime
 
     for path in sorted(ARTICLES.glob("*.md")):
@@ -309,14 +405,29 @@ def main():
         title = next((l[2:].strip() for l in body.splitlines() if l.startswith("# ")), path.stem)
         meta = dict(meta, type="article", id=path.stem, name=title)
         rel = Path("articles") / path.stem / "index.html"
-        sources.append((title, rel, meta, body))
+        md_paths[f"articles/{path.stem}"] = str(rel).replace(os.sep, "/")
+        sources.append((title, rel, meta, strip_private(body)))
+        mtimes[title] = path.stat().st_mtime
+
+    for path in sorted(ORGANIZATIONS.glob("*.md")):
+        meta, body = parse(path)
+        if meta.get("type") != "organization":
+            continue
+        title = next((l[2:].strip() for l in body.splitlines() if l.startswith("# ")), path.stem)
+        meta = dict(meta, type="organization", id=path.stem, name=title)
+        rel = Path("organizations") / path.stem / "index.html"
+        md_paths[f"organizations/{path.stem}"] = str(rel).replace(os.sep, "/")
+        sources.append((title, rel, meta, strip_private(body)))
         mtimes[title] = path.stat().st_mtime
 
     counts = (sum(1 for _, _, m, _ in sources if m["type"] == "station"),
               sum(1 for _, _, m, _ in sources if m["type"] == "line"),
-              sum(1 for _, _, m, _ in sources if m["type"] == "article"))
+              sum(1 for _, _, m, _ in sources if m["type"] == "article"),
+              sum(1 for _, _, m, _ in sources if m["type"] == "organization"))
     targets = {t: os.path.relpath(str(OUT / r), str(OUT)).replace(os.sep, "/") for t, r, _, _ in sources}
-    targets.update({m["id"]: targets[t] for t, _, m, _ in sources if m["type"] == "article"})
+    targets.update({m["id"]: targets[t] for t, _, m, _ in sources
+                    if m["type"] in ("article", "organization")})
+    targets.update(md_paths)
 
     article_names = {m["id"]: t for t, _, m, _ in sources if m["type"] == "article"}
     for title, rel, meta, body in sources:
@@ -328,12 +439,12 @@ def main():
             return os.path.relpath(str(OUT / targets[t]), str(target.parent)).replace(os.sep, "/")
         local_targets = {}
         for t in list(re.findall(r"\[\[([^\]|]+)", body)) + list(re.findall(r"\[([^\]]+)\]\(([^)]+)\)", body)):
-            key = t[1][:-3] if isinstance(t, tuple) else t
+            key = md_key(t[1]) if isinstance(t, tuple) else t
             if key in targets:
                 local_targets[key] = local(key)
         local_targets.update({t: local(t) for t in links if t in targets})
-        inner = page_inner(title, meta, body, here, local_targets, links)
-        target.write_text(shell(title, here, inner, counts, body), encoding="utf-8", newline="\n")
+        inner, infobox = page_inner(title, meta, body, here, local_targets, links)
+        target.write_text(shell(title, here, inner, counts, body, infobox=infobox), encoding="utf-8", newline="\n")
 
     index_md = ARTICLES / "index.md"
     if index_md.exists():
@@ -346,7 +457,7 @@ def main():
     tagline = next((l.strip() for l in index_body.splitlines()[1:] if l.strip()), "")
 
     # 首页只放标题和搜索框：全部条目内嵌为搜索索引，输入时给建议，回车才出结果列表
-    labels = {"station": "车站", "line": "线路", "article": "考据文章"}
+    labels = {"station": "车站", "line": "线路", "article": "考据文章", "organization": "组织"}
     rows = sorted(((t, targets[t], labels[m["type"]]) for t, _, m, _ in sources), key=lambda r: r[0])
     search_data = "[\n" + ",\n".join(
         "[" + ",".join(json.dumps(x, ensure_ascii=False) for x in r) + "]" for r in rows) + "\n]"
@@ -363,11 +474,12 @@ def main():
         '<button type="button" class="home-search-btn" onclick="homeSubmit()">搜索</button>'
         '</div><div id="homeSuggestions" class="home-suggestions"></div></div>'
         '<p class="home-stats">现有 '
-        f'<b>{counts[0]}</b> 座车站 · <b>{counts[1]}</b> 条线路 · <b>{counts[2]}</b> 篇考据文章</p>'
+        f'<b>{counts[0]}</b> 座车站 · <b>{counts[1]}</b> 条线路 · <b>{counts[2]}</b> 篇考据文章 · <b>{counts[3]}</b> 个组织</p>'
         '<nav class="home-quick">'
         '<a href="index.html?cat=station">浏览车站</a>'
         '<a href="index.html?cat=line">浏览线路</a>'
         '<a href="index.html?cat=article">考据文章</a>'
+        '<a href="index.html?cat=organization">组织</a>'
         '<a href="#" onclick="return homeRandom()">随机条目</a>'
         '<a href="recent.html">最近更改</a>'
         '</nav></section>'
@@ -421,7 +533,7 @@ function applyQuery(){
     _input.value=q;if(_hInput)_hInput.value=q;
     var rows=findRows(q);renderList('搜索“'+q+'”（'+rows.length+' 条）',rows);
   }else if(cat){
-    var names={station:'车站',line:'线路',article:'考据文章'},label=names[cat]||cat;
+    var names={station:'车站',line:'线路',article:'考据文章',organization:'组织'},label=names[cat]||cat;
     var rows2=HOME_DATA.filter(function(r){return r[2]===label;});
     renderList(label+'（'+rows2.length+' 条）',rows2);
   }else{_results.hidden=true;_results.innerHTML='';}
@@ -450,6 +562,30 @@ applyQuery();
     index = index.replace("</body></html>", f"<script>{home_js}</script></body></html>")
     (OUT / "index.html").write_text(index, encoding="utf-8", newline="\n")
 
+    # 真正的随机入口：全站侧栏都指向 random.html，它从全部条目里抽一条并
+    # location.replace 过去（不用 href，避免后退键卡在跳转页上）。
+    random_js = """
+var RANDOM_DATA=__HOME_DATA__;
+(function(){
+  var hint=document.getElementById('randomHint');
+  if(!RANDOM_DATA.length){if(hint)hint.textContent='没有可用的随机条目。';return;}
+  var r=RANDOM_DATA[Math.floor(Math.random()*RANDOM_DATA.length)];
+  location.replace(r[1]);
+})();
+""".replace("__HOME_DATA__", search_data)
+    fallback = (f'<a href="{escape(rows[0][1])}">{escape(rows[0][0])}</a>' if rows
+                else '<a href="index.html">首页</a>')
+    random_inner = (
+        '<div class="mw-title-row">'
+        '<h1 class="firstHeading" id="firstHeading">随机条目</h1></div>'
+        '<p id="randomHint">正在随机打开一个条目…</p>'
+        f'<noscript><p>随机跳转需要 JavaScript，请从 {fallback} 开始浏览。</p></noscript>'
+    )
+    random_page = shell("随机条目", ".", random_inner, counts, "# 随机条目\n")
+    random_page = random_page.replace(
+        "</body></html>", f"<script>{random_js}</script></body></html>")
+    (OUT / "random.html").write_text(random_page, encoding="utf-8", newline="\n")
+
     recent = sorted(sources, key=lambda s: mtimes.get(s[0], 0), reverse=True)[:50]
     recent_items = "".join(
         f'<li><a href="{escape(targets[t])}">{escape(t)}</a>'
@@ -463,10 +599,9 @@ applyQuery();
     recent_source = "# 最近更改\n## 最近更新的条目\n"
     (OUT / "recent.html").write_text(
         shell("最近更改", ".", recent_inner, counts, recent_source), encoding="utf-8", newline="\n")
-    print(f"built {len(sources)} pages + index + recent to {OUT.relative_to(ROOT)} "
-          f"({counts[0]} stations, {counts[1]} lines, {counts[2]} articles)")
+    print(f"built {len(sources)} pages + index + random + recent to {OUT.relative_to(ROOT)} "
+          f"({counts[0]} stations, {counts[1]} lines, {counts[2]} articles, {counts[3]} organizations)")
 
 
 if __name__ == "__main__":
     main()
-

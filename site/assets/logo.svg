@@ -1,22 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="带中国铁路路徽的笔记本">
   <title>中国铁路百科</title>
-  <!-- 正视俯看：方形封面，无旋转 -->
-  <!-- 书页：只在下边露出，加深加厚以便低分辨率可辨 -->
-  <rect x="12.0" y="16.0" width="176.0" height="176.0" rx="11" fill="#8497ab"/>
-  <rect x="12.0" y="12.0" width="176.0" height="176.0" rx="11" fill="#b3c3d2"/>
-  <rect x="12.0" y="8.0" width="176.0" height="176.0" rx="11" fill="#e6edf4"/>
-  <rect x="20.0" y="180.5" width="160.0" height="1.6" rx="0.8" fill="#5f7589" fill-opacity=".9"/>
-  <rect x="20.0" y="185" width="160.0" height="1.6" rx="0.8" fill="#5f7589" fill-opacity=".9"/>
-  <rect x="20.0" y="189.5" width="160.0" height="1.6" rx="0.8" fill="#5f7589" fill-opacity=".9"/>
+  <defs>
+    <!-- 书口：一整块渐变表示厚度，不逐页画横线 -->
+    <linearGradient id="pageEdge" gradientUnits="userSpaceOnUse" x1="0" y1="176" x2="0" y2="192">
+      <stop offset="0" stop-color="#f7fafc"/>
+      <stop offset=".55" stop-color="#d3dee7"/>
+      <stop offset="1" stop-color="#96a9bb"/>
+    </linearGradient>
+    <!-- 封面下缘压暗一点，和书口拉开层次 -->
+    <linearGradient id="coverShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".86" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".2"/>
+    </linearGradient>
+    <!-- 书脊：比封面略深，参考 Campus 本子的深色书脊 -->
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8000e"/>
+      <stop offset="1" stop-color="#cd0012"/>
+    </linearGradient>
+    <clipPath id="coverClip">
+      <rect x="12" y="2" width="176" height="174" rx="11"/>
+    </clipPath>
+  </defs>
+
+  <!-- 整块书页：渐变足以表现厚度，没有逐页线条 -->
+  <rect x="12" y="18" width="176" height="174" rx="11" fill="url(#pageEdge)"/>
+  <path d="M23 191 H177" stroke="#6f8496" stroke-width="1" stroke-opacity=".35" stroke-linecap="round"/>
 
   <!-- 封面 -->
-  <rect x="12.0" y="2.0" width="176.0" height="176.0" rx="11" fill="#e60012"/>
-  <rect x="20.0" y="178" width="160.0" height="1.8" rx="0.9" fill="#0b0e12" fill-opacity=".16"/>
-  <!-- 封装压线：加宽加深，仍是单条压痕，无立体侧立面 -->
-  <rect x="18" y="14.0" width="8" height="152.0" rx="3.5" fill="#6b0009"/>
+  <rect x="12" y="2" width="176" height="174" rx="11" fill="#e60012"/>
+  <rect x="12" y="2" width="176" height="174" rx="11" fill="url(#coverShade)"/>
 
-  <!-- 中国铁路路徽：包围盒中心 (12,12) 对齐封面中心 (100,90) -->
-  <g transform="translate(41.80 31.80) scale(4.85)">
+  <!-- 装订：左侧异色书脊 + 一道细压线 -->
+  <g clip-path="url(#coverClip)">
+    <rect x="12" y="2" width="18" height="174" fill="url(#spine)"/>
+    <rect x="30" y="2" width="1.5" height="174" fill="#8a000a"/>
+  </g>
+
+  <!-- 中国铁路路徽：纵向压缩比 174/190 与封面一致；墨迹重心落在 (103.6,87.2) -->
+  <g transform="translate(45.95 33.06) scale(4.85 4.4416)">
     <path d="M15.642 18.64a8.035 8.035 0 1 0-7.284 0l-1.476 1.932a10.435 10.435 0 0 1 3.136-19.339 1.043 1.043 0 0 1 .939-1.186 11.478 11.478 0 0 1 2.086 0 1.043 1.043 0 0 1 .939 1.186 10.435 10.435 0 0 1 3.136 19.339zm2.805 4.04a.417.417 0 0 1 .336.41V24H5.217v-.91a.417.417 0 0 1 .336-.41l4.438-.887a1.46 1.46 0 0 0 1.174-1.432v-5.934a1.043 1.043 0 0 0-.757-1.003l-2.06-.59V10.94a1.46 1.46 0 0 1 1.345-1.456 29.217 29.217 0 0 1 4.614 0 1.46 1.46 0 0 1 1.345 1.456v1.896l-2.06.589a1.043 1.043 0 0 0-.757 1.003v5.934a1.46 1.46 0 0 0 1.174 1.432z" fill="#ffffff"/>
   </g>
 </svg>

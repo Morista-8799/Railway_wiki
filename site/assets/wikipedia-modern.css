@@ -1,60 +1,102 @@
 /* ============================================================
    本地铁路维基 · 定制 Wikipedia 风格皮肤（结构版）
-   版式对齐 zh.wikipedia.org：顶部站点栏（汉堡菜单＋字标＋搜索）、
-   左侧本文目录、标题下方页签、正文＋右侧信息框、最右外观面板。
-   视觉参数取自 Wikipedia Vector 2022 样式表：
-   #202122 正文 / #0645ad 链接 / #0b0080 已访问 / #a2a9b1 边框 /
-   #f8f9fa 面板；h1、h2 用 Linux Libertine、Georgia、Times 衬线体。
+   版式对齐参考 mediawiki.org：logo＋站名居中放在左侧导航区顶部
+   （在「浏览」之上），其下是浏览导航与本文目录；顶栏只留搜索。
+   配色采用 Material Design 3 的 tonal 色阶（primary / secondary /
+   surface-container 系列 + on-* 前景），深浅两套主题只换变量；
+   h1、h2 用 Linux Libertine、Georgia、Times 衬线体。
    ============================================================ */
 
 :root {
-  --wp-link: #0645ad;
-  --wp-visited: #0b0080;
+  /* ---- Vector 2022 维基配色（朴素、无卡片、蓝字链接）---- */
+  --wp-primary: #3366cc;
+  --wp-primary-hover: #2a4b8d;
+  --wp-on-primary: #ffffff;
+  --wp-primary-container: #eaf3ff;
+  --wp-on-primary-container: #202122;
+  --wp-secondary: #54595d;
+  --wp-secondary-container: #f8f9fa;
+  --wp-secondary-container-hi: #eaecf0;
+  --wp-on-secondary-container: #202122;
+
+  --wp-surface: #ffffff;
+  --wp-surface-dim: #ffffff;
+  --wp-surface-container: #f8f9fa;
+  --wp-surface-container-hi: #eaecf0;
+
+  --wp-link: #3366cc;
+  --wp-visited: #795cb2;
   --wp-text: #202122;
   --wp-muted: #54595d;
   --wp-faint: #72777d;
   --wp-border: #a2a9b1;
   --wp-border-soft: #c8ccd1;
-  --wp-page: #f6f6f6;
-  --wp-panel: #f8f9fa;
-  --wp-panel-strong: #eaecf0;
+
+  --wp-elev: none;
+  --wp-radius-sm: 0px;
+  --wp-radius-md: 0px;
+  --wp-radius-card: 0px;
+  --wp-radius-group: 0px;
   /* 版式几何：侧栏 / 正文左内边距 / 正文列宽 / 页面右侧留白 */
-  --wp-sidebar-w: 240px;
-  --wp-content-pad-l: 80px;
+  --wp-sidebar-w: 250px;
+  --wp-logo-size: 80px;
+  --wp-content-pad-x: 50px;
   --wp-shell-w: 1000px;
   --wp-gutter: 40px;
-  --wp-infobox-w: 300px;
+  --wp-infobox-w: 250px;
   --wp-infobox-gap: 40px;
-  /* 中文：标题衬线=思源宋体 CN，正文无衬线=思源黑体 CN；英文仍走原拉丁字体栈 */
+  /* 标题与右栏对齐：infobox 顶边 = h1 下边框，改字号/行高自动跟随 */
+  --wp-base-font: 15px;
+  --wp-title-gap-top: 50px;
+  --wp-title-font-scale: 2.4;
+  --wp-title-line-height: 1.25;
+  --wp-title-pad-bottom: 6px;
+  --wp-title-border-w: 1px;
+  /* 中文：标题衬线=思源宋体 CN；无衬线统一为思源黑体，拉丁字体仅作兜底 */
   --wp-serif: "Linux Libertine", Georgia, "Times New Roman", "Source Serif Pro",
               "思源宋体 CN", "Source Han Serif CN", serif;
-  --wp-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-             "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB",
-             "思源黑体 CN", "Source Han Sans CN", sans-serif;
+  --wp-sans: "思源黑体 CN", "Source Han Sans CN", "思源黑体", "Source Han Sans SC",
+             "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
+             Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB",
+             sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: var(--wp-sans);
-  font-size: 15px;
+  font-size: var(--wp-base-font);
   line-height: 1.75;
   color: var(--wp-text);
-  background: #fff;
+  background: var(--wp-surface-dim);
   -webkit-font-smoothing: antialiased;
 }
-body.wp-color-dark { background: #101418; color: #eaecf0; }
-body.wp-color-dark .mw-site-header, body.wp-color-dark .mw-toc-sidebar,
-body.wp-color-dark #content { background: #101418; color: #eaecf0; }
-body.wp-color-dark .mw-brand-text strong, body.wp-color-dark .firstHeading,
-body.wp-color-dark h2, body.wp-color-dark h3, body.wp-color-dark p,
-body.wp-color-dark th, body.wp-color-dark td { color: #eaecf0; }
-body.wp-color-dark .mw-search-input {
-  background: #202122; color: #eaecf0; border-color: #54595d;
+/* ---- Vector 2022 深色 ---- */
+body.wp-color-dark {
+  --wp-primary: #88a9e8;
+  --wp-primary-hover: #a6c0ff;
+  --wp-on-primary: #101418;
+  --wp-primary-container: #283850;
+  --wp-on-primary-container: #eaf3ff;
+  --wp-secondary: #a2a9b1;
+  --wp-secondary-container: #202122;
+  --wp-secondary-container-hi: #2a2f35;
+  --wp-on-secondary-container: #eaecf0;
+
+  --wp-surface: #101418;
+  --wp-surface-dim: #101418;
+  --wp-surface-container: #202122;
+  --wp-surface-container-hi: #2a2f35;
+
+  --wp-link: #88a9e8;
+  --wp-visited: #c8a2e0;
+  --wp-text: #eaecf0;
+  --wp-muted: #a2a9b1;
+  --wp-faint: #72777d;
+  --wp-border: #54595d;
+  --wp-border-soft: #363a3d;
+  --wp-elev: none;
 }
-body.wp-color-dark .infobox, body.wp-color-dark .catlinks,
-body.wp-color-dark code, body.wp-color-dark pre { background: #202122; color: #eaecf0; border-color: #54595d; }
-body.wp-color-dark th { background: #2a2f35; }
-body.wp-color-dark a { color: #8ab4f8; }
+body.wp-color-dark { background: var(--wp-surface-dim); color: var(--wp-text); }
 a, a:link { color: var(--wp-link); text-decoration: none; }
 a:visited { color: var(--wp-visited); }
 a:hover { text-decoration: underline; }
@@ -69,15 +111,23 @@ a:hover { text-decoration: underline; }
   gap: 14px;
   height: 60px;
   padding: 0 var(--wp-gutter);
-  background: #fff;
+  background: var(--wp-surface);
   border-bottom: 1px solid var(--wp-border-soft);
 }
-.mw-brand { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.mw-brand img { display: block; }
-.mw-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+/* 品牌块：位于左栏内部，「浏览」之上，logo 与站名靠左对齐 */
+.mw-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 8px 16px;
+  margin-bottom: 14px;
+}
+.mw-brand img { display: block; width: var(--wp-logo-size); height: var(--wp-logo-size); }
+.mw-brand-text { display: block; line-height: 1.2; text-align: center; }
 .mw-brand-text strong {
-  font-family: var(--wp-serif);
-  font-size: 28px;
+  font-family: var(--wp-sans);
+  font-size: 26px;
   font-weight: 600;
   color: var(--wp-text);
 }
@@ -90,7 +140,53 @@ a:hover { text-decoration: underline; }
   flex: 0 0 auto;
   margin-left: auto;
 }
+/* 首页中部已有大搜索框，顶栏搜索框隐藏（DOM 保留，JS 引用不报错） */
+body[data-page-kind="index"] .mw-search-box { display: none; }
 .mw-search-box form { display: flex; }
+/* 右栏搜索：悬浮在标题线之上的空白区，不占流、不挤 infobox；外层只定位不装饰 */
+.mw-side-search {
+  position: absolute;
+  top: calc(var(--wp-title-gap-top)
+    + var(--wp-base-font) * var(--wp-title-font-scale) * var(--wp-title-line-height)
+    + var(--wp-title-pad-bottom) + var(--wp-title-border-w)
+    - 20px);
+  transform: translateY(-100%);
+  left: 0;
+  right: 0;
+  z-index: 5;
+}
+.mw-side-search .mw-search-box {
+  display: flex; align-items: center; margin-left: 0;
+  border: 1px solid var(--wp-border);
+  border-radius: var(--wp-radius-group); overflow: hidden;
+  background: var(--wp-surface);
+  box-shadow: var(--wp-elev);
+}
+.mw-side-search .mw-search-input {
+  width: auto;
+  flex: 1 1 auto;
+  color: var(--wp-text);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+.mw-side-search .mw-search-input::placeholder { color: var(--wp-muted); }
+.mw-side-search .mw-search-btn {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  display: flex; align-items: center; justify-content: center;
+  border: none;
+  border-radius: 0;
+  color: var(--wp-muted);
+  background: transparent;
+  transition: background-color .2s, color .2s;
+}
+.mw-side-search .mw-search-btn svg { width: 1.75em; height: 1.75em; display: block; }
+.mw-side-search .mw-search-btn:hover {
+  background: var(--wp-secondary-container);
+  color: var(--wp-on-secondary-container);
+}
+.mw-side-search .mw-search-btn:active { background: var(--wp-secondary-container-hi); }
 .mw-search-input {
   flex: 0 0 auto;
   width: 250px; /* 固定整数像素，约相当于原 36 字符宽缩短 30px 后 */
@@ -99,61 +195,78 @@ a:hover { text-decoration: underline; }
   font-family: inherit;
   font-size: 13px;
   color: var(--wp-text);
-  background: #fff;
+  background: var(--wp-surface);
   border: 1px solid var(--wp-border);
   border-right: none;
-  border-radius: 2px 0 0 2px;
+  border-radius: var(--wp-radius-sm) 0 0 var(--wp-radius-sm);
   outline: none;
 }
-.mw-search-input:focus { border-color: #36c; box-shadow: inset 0 0 0 1px #36c; }
+.mw-search-input:focus { border-color: var(--wp-primary); box-shadow: inset 0 0 0 1px var(--wp-primary); }
 .mw-search-btn {
   padding: 6px 14px;
   font-family: inherit;
   font-size: 13px;
-  color: var(--wp-text);
-  background: var(--wp-panel);
-  border: 1px solid var(--wp-border);
-  border-radius: 0 2px 2px 0;
+  color: var(--wp-on-primary);
+  background: var(--wp-primary);
+  border: 1px solid var(--wp-primary);
+  border-radius: 0 var(--wp-radius-sm) var(--wp-radius-sm) 0;
+  transition: background-color .2s;
   cursor: pointer;
 }
-.mw-search-btn:hover { background: var(--wp-panel-strong); }
+.mw-search-btn:hover { background: var(--wp-primary-hover); }
+.mw-search-btn:active { background: var(--wp-primary-hover); filter: brightness(.92); }
 .search-suggestions {
   position: absolute;
   top: calc(100% + 2px);
   left: 0; right: 0;
-  background: #fff;
+  background: var(--wp-surface);
   border: 1px solid var(--wp-border);
   z-index: 1000;
 }
 .suggestion-item {
   display: flex; justify-content: space-between; align-items: center;
   padding: 8px 12px; font-size: 13px; cursor: pointer;
-  border-bottom: 1px solid var(--wp-panel-strong);
+  border-bottom: 1px solid var(--wp-border-soft);
 }
-.suggestion-item:hover, .suggestion-item.selected { background: #eaf3ff; }
+.suggestion-item:hover, .suggestion-item.selected { background: var(--wp-primary-container); }
 .suggestion-title { font-weight: 500; color: var(--wp-text); }
 .suggestion-type { font-size: 11px; color: var(--wp-muted); }
 
-.mw-header-links { display: flex; gap: 16px; font-size: 12px; }
+/* 右上角「关于本站/条目索引」全站隐藏 */
+.mw-header-links { display: none; }
 
-/* ---------- 三栏布局 ---------- */
+/* ---------- 三栏布局：左导航 / 正文 / 右栏（目录＋信息框），均随页面滚动 ---------- */
+.mw-layout {
+  display: grid;
+  grid-template-columns: var(--wp-sidebar-w) minmax(0, 1fr) var(--wp-infobox-w);
+  column-gap: var(--wp-infobox-gap);
+  padding: 0 var(--wp-gutter) 0 0;
+  align-items: start;
+}
 .mw-toc-sidebar {
-  position: fixed;
-  top: 60px; left: 0; bottom: 0;
+  position: static;
   width: var(--wp-sidebar-w);
-  padding: 18px 16px 40px;
-  background: #fff;
-  overflow-y: auto;
+  padding: 18px 12px 40px 20px;
+  background: var(--wp-surface);
+  border-radius: var(--wp-radius-card);
+  box-shadow: var(--wp-elev);
   font-size: 15px;
 }
 .mw-toc-head {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-family: var(--wp-sans);
-  font-size: 15px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--wp-muted);
+  border-bottom: 1px solid var(--wp-border-soft);
+  padding-bottom: 4px;
 }
+/* HTML 用 <strong> 包住「目录」，默认 bolder 会把父级字重顶回 700，需显式继承 */
+.mw-toc-head strong { font-weight: inherit; }
 .mw-toc-list { list-style: none; }
 .mw-toc-list li { margin-bottom: 7px; }
-.mw-toc-list a { color: var(--wp-link); }
+.mw-toc-list a { color: var(--wp-link); font-weight: 300; }
+/* 维基朴素侧栏：分区标题 + 文字链接列表 */
 .mw-side-nav { margin-bottom: 28px; }
 .mw-side-nav h3 {
   font-family: var(--wp-sans);
@@ -163,56 +276,80 @@ a:hover { text-decoration: underline; }
 }
 .mw-side-nav ul { list-style: none; }
 .mw-side-nav li { margin-bottom: 6px; }
+.mw-side-nav li a {
+  color: var(--wp-link);
+  text-decoration: none;
+}
+.mw-side-nav li a:hover { text-decoration: underline; }
+.mw-side-nav li a:visited { color: var(--wp-visited); }
 .mw-nav-icon {
   width: 15px; height: 15px;
   margin-right: 7px; vertical-align: -3px;
-  color: var(--wp-muted);
+  color: currentColor;
 }
 .mw-recent-list { list-style: none; }
 .mw-recent-list li { margin-bottom: 6px; }
 .mw-recent-date { margin-left: 10px; font-size: 12px; color: var(--wp-muted); }
-body[data-page-kind="index"] .mw-toc-head,
-body[data-page-kind="index"] #toc-list { display: none; }
+/* 首页是独立落地页：不要顶栏和左栏，正文占满宽并整体居中 */
+body[data-page-kind="index"] .mw-layout {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+}
+body[data-page-kind="index"] .mw-site-header,
+body[data-page-kind="index"] .mw-toc-sidebar,
+body[data-page-kind="index"] .mw-right-col { display: none; }
+body[data-page-kind="index"] #content {
+  margin-left: 0;
+  padding: 20px var(--wp-gutter) 64px;
+  min-height: 100vh;
+  border-radius: 0;
+  box-shadow: none;
+}
+body[data-page-kind="index"] .page-shell { margin: 0 auto; }
+body[data-page-kind="index"] .wiki-footer { text-align: center; }
 
 #content {
   position: relative;
-  margin-left: var(--wp-sidebar-w);
-  margin-right: 0;
-  padding: 20px var(--wp-gutter) 64px var(--wp-content-pad-l);
+  margin: 0;
+  padding: 20px var(--wp-content-pad-x) 64px;
   min-height: calc(100vh - 60px);
-  background: #fff;
+  background: var(--wp-surface);
+  border-radius: var(--wp-radius-card);
+  box-shadow: var(--wp-elev);
 }
 .page-shell { max-width: var(--wp-shell-w); margin: 0; }
 
 /* ---------- 左下角主题切换 ---------- */
 .theme-toggle {
-  position: fixed; left: 16px; bottom: 16px; z-index: 50;
+  position: fixed; left: 16px; bottom: 16px; z-index: 60;
   width: 38px; height: 38px;
   display: flex; align-items: center; justify-content: center;
-  color: var(--wp-text); background: #fff;
-  border: 1px solid var(--wp-border); border-radius: 4px;
+  color: var(--wp-on-secondary-container); background: var(--wp-secondary-container);
+  border: none; border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  transition: background-color .2s;
   cursor: pointer;
 }
-.theme-toggle:hover { background: var(--wp-panel); }
+.theme-toggle:hover { background: var(--wp-secondary); color: var(--wp-on-primary); }
+.theme-toggle:active { filter: brightness(.9); }
 .theme-toggle svg { width: 18px; height: 18px; }
 .theme-toggle .icon-sun { display: none; }
-body.wp-color-dark .theme-toggle { background: #202122; border-color: #54595d; color: #eaecf0; }
 body.wp-color-dark .theme-toggle .icon-moon { display: none; }
 body.wp-color-dark .theme-toggle .icon-sun { display: block; }
 
 /* ---------- 标题 ---------- */
-.mw-title-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 24px; }
+.mw-title-row { display: flex; align-items: baseline; gap: 10px;
+  margin-top: var(--wp-title-gap-top); margin-bottom: 24px; }
 .firstHeading {
   flex: 1 1 auto;
   font-family: var(--wp-serif);
-  font-size: 2em;
+  font-size: calc(var(--wp-base-font) * var(--wp-title-font-scale));
   font-weight: 700;
-  line-height: 1.25;
-  color: #000;
+  line-height: var(--wp-title-line-height);
+  color: var(--wp-text);
   overflow-wrap: break-word;
-  border-bottom: 1px solid var(--wp-border-soft);
-  padding-bottom: 6px;
+  border-bottom: var(--wp-title-border-w) solid var(--wp-border-soft);
+  padding-bottom: var(--wp-title-pad-bottom);
 }
 /* ---------- 正文 ---------- */
 h2 {
@@ -232,8 +369,8 @@ sup a:hover { text-decoration: underline; }
 ul, ol { margin: 0 0 16px 1.6em; font-size: 16px; }
 li { margin-bottom: 4px; }
 pre {
-  background: var(--wp-panel);
-  border: 1px solid var(--wp-panel-strong);
+  background: var(--wp-surface-container);
+  border: 1px solid var(--wp-surface-container-hi);
   border-radius: 2px;
   padding: 12px 16px;
   font-size: 0.85em;
@@ -242,8 +379,8 @@ pre {
   margin-bottom: 16px;
 }
 code {
-  background: var(--wp-panel);
-  border: 1px solid var(--wp-panel-strong);
+  background: var(--wp-surface-container);
+  border: 1px solid var(--wp-surface-container-hi);
   border-radius: 2px;
   padding: 1px 4px;
   font-size: 0.9em;
@@ -254,84 +391,73 @@ hr { border: none; border-top: 1px solid var(--wp-border-soft); margin: 24px 0; 
 
 table { border-collapse: collapse; margin-bottom: 20px; font-size: 0.95em; }
 th, td { border: 1px solid var(--wp-border); padding: 6px 10px; text-align: left; vertical-align: top; }
-th { background: var(--wp-panel-strong); font-weight: 700; }
+th { background: var(--wp-surface-container-hi); font-weight: 700; }
 table.wikitable { width: 100%; border: 1px solid var(--wp-border); }
 table.wikitable th { text-align: center; }
 
-.infobox {
-  float: right;
-  clear: right;
-  width: 300px;
-  max-width: 42%;
-  margin: 0 0 16px 24px;
-  background: var(--wp-panel);
-  border: 1px solid var(--wp-border);
-  font-size: 14px;
+/* 右栏：信息框在上、目录在下，随正文滚动；目录到达视口上方后 sticky 固定 */
+.mw-right-col {
+  position: relative;
+  width: var(--wp-infobox-w);
+  align-self: stretch;
+  padding-top: 20px;
 }
-.infobox th, .infobox td { border: 1px solid var(--wp-border-soft); padding: 5px 8px; }
+/* 目录：信息框下方自然排列，滚到视口上方后 sticky 固定（百度百科式） */
+.toc-float {
+  position: sticky;
+  top: 200px;
+  margin-top: 200px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease;
+}
+.toc-float.toc-visible { opacity: 1; visibility: visible; }
+.toc-float .mw-toc-head { margin-top: 0; }
+.mw-toc-list a.active { font-weight: 500; }
+.infobox {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--wp-surface);
+  border: 1px solid var(--wp-border-soft);
+  border-radius: var(--wp-radius-card);
+  box-shadow: var(--wp-elev);
+  overflow: hidden;
+  font-size: 14px;
+  margin-top: calc(var(--wp-title-gap-top)
+    + var(--wp-base-font) * var(--wp-title-font-scale) * var(--wp-title-line-height)
+    + var(--wp-title-pad-bottom) + var(--wp-title-border-w));
+}
+.infobox th, .infobox td {
+  border-right: 1px solid var(--wp-border-soft);
+  border-bottom: 1px solid var(--wp-border-soft);
+  padding: 5px 8px;
+  overflow-wrap: anywhere;
+}
+.infobox tr:last-child th, .infobox tr:last-child td { border-bottom: none; }
+.infobox th:last-child, .infobox td:last-child { border-right: none; }
 .infobox tr:first-child th {
-  border-top: 5px solid #36c;
+  border-top: 5px solid var(--wp-primary);
+  background: var(--wp-surface-container-hi);
   text-align: center;
   font-size: 20px;
 }
-.infobox h2 { font-family: var(--wp-sans); font-size: 1.05em; border: none; margin: 0; padding: 8px; text-align: center; background: var(--wp-panel-strong); }
+.infobox h2 { font-family: var(--wp-sans); font-size: 1.05em; border: none; margin: 0; padding: 8px; text-align: center; background: var(--wp-surface-container-hi); }
 .infobox-image { text-align: center; padding: 8px; }
 .infobox-image-placeholder {
   display: flex; align-items: center; justify-content: center;
   aspect-ratio: 4 / 3;
   border: 1px dashed var(--wp-border);
-  background: #fff;
+  background: var(--wp-surface);
   color: var(--wp-faint);
   font-size: 20px;
-}
-body.wp-color-dark .infobox-image-placeholder {
-  background: #202122; border-color: #54595d;
-}
-
-/* 中等宽度：信息框在正文流内，搜索框右缘仍对齐正文列右缘 */
-@media (min-width: 901px) and (max-width: 1649px) {
-  .mw-search-box {
-    position: absolute;
-    right: max(
-      calc(100% - var(--wp-sidebar-w) - var(--wp-content-pad-l) - var(--wp-shell-w)),
-      var(--wp-gutter)
-    );
-    margin-left: 0;
-  }
-  .mw-header-links { margin-left: auto; }
-}
-
-/* 宽屏：信息框放到正文右侧空白带；正文列在空间不足时自动收窄让位，
-   搜索框右缘始终对齐正文列右缘，顶部链接右缘对齐信息框右缘 */
-@media (min-width: 1650px) {
-  .page-shell {
-    max-width: min(var(--wp-shell-w), calc(100% - var(--wp-infobox-w) - var(--wp-infobox-gap)));
-  }
-  .mw-search-box {
-    position: absolute;
-    right: max(
-      calc(100% - var(--wp-sidebar-w) - var(--wp-content-pad-l) - var(--wp-shell-w)),
-      calc(var(--wp-gutter) + var(--wp-infobox-w) + var(--wp-infobox-gap))
-    );
-    margin-left: 0;
-  }
-  .mw-header-links { margin-left: auto; }
-  .infobox {
-    position: absolute;
-    top: 90px;
-    right: var(--wp-gutter);
-    float: none;
-    clear: none;
-    width: var(--wp-infobox-w);
-    max-width: none;
-    margin: 0;
-  }
 }
 
 .catlinks {
   display: flex; align-items: baseline; gap: 8px; clear: both;
   border: 1px solid var(--wp-border-soft);
-  background: var(--wp-panel);
+  background: var(--wp-surface-container);
   padding: 6px 10px; margin-top: 32px; font-size: 12px;
 }
 .catlinks-label { font-weight: 700; color: var(--wp-muted); }
@@ -347,7 +473,7 @@ body.wp-color-dark .infobox-image-placeholder {
 }
 
 /* ---------- 兼容旧模板的功能性选择器 ---------- */
-.toc { border: 1px solid var(--wp-border); background: var(--wp-panel); padding: 8px 14px; display: table; margin: 16px 0 24px; }
+.toc { border: 1px solid var(--wp-border); background: var(--wp-surface-container); padding: 8px 14px; display: table; margin: 16px 0 24px; }
 .toctitle { display: flex; justify-content: space-between; margin-bottom: 6px; }
 .toctitle h2 { font-family: var(--wp-sans); font-size: 1em; border: none; margin: 0; padding: 0; }
 .toc-list { list-style: none; }
@@ -355,7 +481,7 @@ body.wp-color-dark .infobox-image-placeholder {
 .toc-list .l4 { padding-left: 32px; }
 .toc-list .l5 { padding-left: 48px; }
 .toc-list .l6 { padding-left: 64px; }
-.page-meta { display: flow-root; background: var(--wp-panel); border: 1px solid var(--wp-border-soft); padding: 16px; margin-top: 32px; }
+.page-meta { display: flow-root; background: var(--wp-surface-container); border: 1px solid var(--wp-border-soft); padding: 16px; margin-top: 32px; }
 .metadata-panel.page-meta { padding: 10px 12px; margin-top: 12px; }
 .metadata-format-panel { display: none; }
 .highlight { background: #202020; color: #D0D0D0; }
@@ -365,9 +491,19 @@ body.wp-color-dark .infobox-image-placeholder {
 
 @media (max-width: 900px) {
   .mw-site-header { height: auto; flex-wrap: wrap; padding: 10px 16px; }
+  .mw-layout { display: block; padding: 0; }
+  .mw-brand { padding: 10px 0 14px; margin-bottom: 10px; }
+  .mw-brand img { width: 72px; height: 72px; }
+  .mw-brand-text strong { font-size: 22px; }
   .mw-search-box { order: 3; flex: 1 1 100%; margin-left: 0; }
   .mw-search-input { flex: 1 1 auto; width: auto; }
   .mw-toc-sidebar { position: static; width: auto; border-bottom: 1px solid var(--wp-border-soft); }
   #content { margin-left: 0; padding: 20px 16px 48px; }
-  .infobox { float: none; width: 100%; max-width: none; margin: 0 0 16px; }
+  .mw-right-col {
+    position: static; width: auto; max-height: none;
+    overflow-y: visible; padding: 0 16px 16px;
+  }
+  .mw-side-search { position: static; top: auto; transform: none; margin-bottom: 16px; }
+  .toc-float { position: static; margin-top: 8px; opacity: 1; visibility: visible; }
+  .infobox { width: 100%; }
 }

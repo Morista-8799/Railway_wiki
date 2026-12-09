@@ -11,3 +11,7 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Binary reference material stays local-only (see README.md)
+*.pdf
+*.bak
