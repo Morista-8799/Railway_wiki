@@ -319,13 +319,52 @@ body[data-page-kind="index"] .wiki-footer { text-align: center; }
 }
 .page-shell { max-width: var(--wp-shell-w); margin: 0; }
 
-/* ---------- 左下角主题切换 ---------- */
+/* ---------- 左下角悬浮按钮：展开左栏 / 主题切换（1px 圆角方形） ---------- */
+.nav-toggle {
+  position: fixed; left: 16px; bottom: 60px; z-index: 60;
+  width: 38px; height: 38px;
+  display: none; align-items: center; justify-content: center;
+  color: var(--wp-on-secondary-container); background: var(--wp-secondary-container);
+  border: none; border-radius: 1px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  transition: background-color .2s;
+  cursor: pointer;
+}
+.nav-toggle:hover { background: var(--wp-secondary); color: var(--wp-on-primary); }
+.nav-toggle:active { filter: brightness(.9); }
+.nav-toggle svg { width: 20px; height: 20px; }
+.search-toggle {
+  position: fixed; left: 16px; bottom: 104px; z-index: 60;
+  width: 38px; height: 38px;
+  display: none; align-items: center; justify-content: center;
+  color: var(--wp-on-secondary-container); background: var(--wp-secondary-container);
+  border: none; border-radius: 1px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  transition: background-color .2s;
+  cursor: pointer;
+}
+.search-toggle:hover { background: var(--wp-secondary); color: var(--wp-on-primary); }
+.search-toggle:active { filter: brightness(.9); }
+.search-toggle svg { width: 20px; height: 20px; }
+.float-search {
+  display: none;
+  position: fixed; left: 16px; bottom: 150px; z-index: 60;
+  width: 280px; max-width: calc(100vw - 32px);
+}
+.float-search .mw-search-box {
+  display: flex; width: 100%;
+  border: 1px solid var(--wp-border); border-radius: 1px;
+  overflow: hidden; background: var(--wp-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+.float-search .mw-search-input { width: auto; flex: 1 1 auto; }
+.float-search .search-suggestions { top: auto; bottom: calc(100% + 2px); }
 .theme-toggle {
   position: fixed; left: 16px; bottom: 16px; z-index: 60;
   width: 38px; height: 38px;
   display: flex; align-items: center; justify-content: center;
   color: var(--wp-on-secondary-container); background: var(--wp-secondary-container);
-  border: none; border-radius: 50%;
+  border: none; border-radius: 1px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
   transition: background-color .2s;
   cursor: pointer;
@@ -419,8 +458,8 @@ table.wikitable th { text-align: center; }
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--wp-surface);
-  border: 1px solid var(--wp-border-soft);
+  background: var(--wp-surface-container);
+  border: 0.5px solid #000;
   border-radius: var(--wp-radius-card);
   box-shadow: var(--wp-elev);
   overflow: hidden;
@@ -430,25 +469,32 @@ table.wikitable th { text-align: center; }
     + var(--wp-title-pad-bottom) + var(--wp-title-border-w));
 }
 .infobox th, .infobox td {
-  border-right: 1px solid var(--wp-border-soft);
-  border-bottom: 1px solid var(--wp-border-soft);
+  background: transparent;
+  border: none;
   padding: 5px 8px;
   overflow-wrap: anywhere;
 }
-.infobox tr:last-child th, .infobox tr:last-child td { border-bottom: none; }
-.infobox th:last-child, .infobox td:last-child { border-right: none; }
 .infobox tr:first-child th {
   border-top: 5px solid var(--wp-primary);
-  background: var(--wp-surface-container-hi);
   text-align: center;
   font-size: 20px;
 }
+/* 分栏标题：居中加粗，底色只画内容区，左右各缩进 8px（content-box） */
+.infobox th.infobox-section {
+  text-align: center;
+  font-weight: 700;
+  background: var(--wp-surface-container-hi);
+  background-clip: content-box;
+  padding: 6px 8px;
+}
+/* 项目名左对齐、垂直居中（原为行内样式，改为类以便统一维护） */
+.infobox-key { text-align: left; vertical-align: middle; }
 .infobox h2 { font-family: var(--wp-sans); font-size: 1.05em; border: none; margin: 0; padding: 8px; text-align: center; background: var(--wp-surface-container-hi); }
 .infobox-image { text-align: center; padding: 8px; }
 .infobox-image-placeholder {
   display: flex; align-items: center; justify-content: center;
   aspect-ratio: 4 / 3;
-  border: 1px dashed var(--wp-border);
+  border: none;
   background: var(--wp-surface);
   color: var(--wp-faint);
   font-size: 20px;
@@ -489,21 +535,49 @@ table.wikitable th { text-align: center; }
 .highlight .token.string, .highlight .token.attr-value { color: #ED9D13; }
 .highlight .token.property, .highlight .token.name, .highlight .token.function { color: #71ADFF; }
 
+/* 三栏正文框可用宽 = 视口 − 620（左右栏 250+250、间距 40×2、右侧留白 40）
+   − 100（#content 左右内边距 50×2）。视口 1370px 时正好 650px，再窄会挤到正文里
+   钉死 600px 的 .ij-section（宽度写在 tools/build_notes_site.py 的 EXTRA_CSS）。
+   第一级只收起左栏，保留右栏信息框。 */
+@media (max-width: 1370px) {
+  .mw-layout { grid-template-columns: minmax(0, 1fr) var(--wp-infobox-w); }
+  .mw-toc-sidebar { display: none; }
+  .nav-toggle { display: flex; }
+  .search-toggle { display: flex; }
+  body.search-open .float-search { display: block; }
+  .mw-side-search { display: none; }
+  body.nav-open .mw-toc-sidebar {
+    display: block;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: min(280px, 85vw);
+    overflow-y: auto;
+    z-index: 55;
+    border-right: 1px solid var(--wp-border-soft);
+    box-shadow: 2px 0 12px rgba(0, 0, 0, .25);
+  }
+}
+
+/* 两栏正文框 = 视口 − 430（右栏 250 + 间距 40 + 右侧留白 40 + 正文内边距 100）：
+   视口 1080px 时又降到 650px，此时再收起右栏；正文铺满可用宽度并居中，留白正常。 */
+@media (max-width: 1080px) {
+  /* 单栏时把右栏提到正文之前：DOM 内本就是 infobox 在前、目录在后 */
+  .mw-layout { display: flex; flex-direction: column; align-items: stretch; padding: 0; }
+  #content { margin-left: 0; padding: 20px 16px 48px; }
+  .page-shell { width: 100%; margin: 0 auto; }
+  .mw-right-col {
+    position: static; order: -1; width: 100%; max-height: none;
+    overflow-y: visible; padding: 0 16px 16px;
+  }
+  .mw-side-search { position: static; top: auto; transform: none; margin-bottom: 16px; }
+  .toc-float { position: static; margin-top: 8px; opacity: 1; visibility: visible; }
+  .infobox { width: 100%; margin-top: 0; }
+}
+
 @media (max-width: 900px) {
   .mw-site-header { height: auto; flex-wrap: wrap; padding: 10px 16px; }
-  .mw-layout { display: block; padding: 0; }
   .mw-brand { padding: 10px 0 14px; margin-bottom: 10px; }
   .mw-brand img { width: 72px; height: 72px; }
   .mw-brand-text strong { font-size: 22px; }
   .mw-search-box { order: 3; flex: 1 1 100%; margin-left: 0; }
   .mw-search-input { flex: 1 1 auto; width: auto; }
-  .mw-toc-sidebar { position: static; width: auto; border-bottom: 1px solid var(--wp-border-soft); }
-  #content { margin-left: 0; padding: 20px 16px 48px; }
-  .mw-right-col {
-    position: static; width: auto; max-height: none;
-    overflow-y: visible; padding: 0 16px 16px;
-  }
-  .mw-side-search { position: static; top: auto; transform: none; margin-bottom: 16px; }
-  .toc-float { position: static; margin-top: 8px; opacity: 1; visibility: visible; }
-  .infobox { width: 100%; }
 }
