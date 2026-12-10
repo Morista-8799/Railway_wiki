@@ -4,6 +4,7 @@
 # Local agent / desktop artifacts
 .mem/
 .dsh_tmp/
+.retired/
 .icon-preview/
 屏幕截图*.png
 

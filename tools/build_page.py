@@ -4,7 +4,7 @@
 复用 build_notes_site.py 的解析与渲染函数，保证产物与全量构建逐字节一致。
 
 用法：
-    python tools/build_page.py notes/stations/12/12392.md
+    python tools/build_page.py notes/stations/A丈亭站.md
     python tools/build_page.py 12392                  # 按 id 定位
     python tools/build_page.py 大同站                  # 按标题定位
     python tools/build_page.py <target> [<target> ...] # 多个
@@ -29,7 +29,7 @@ def scan_sources():
         if kind not in ("station", "line") or not id_:
             continue
         title = meta.get("name", "") + ("站" if kind == "station" else "")
-        rel = Path(kind + "s") / str(int(id_) // 1000) / (id_ + ".html")
+        rel = B.note_rel(path, kind)
         sources.append((title, rel, dict(meta, _path=str(path)), body))
         mtimes[title] = path.stat().st_mtime
     for path in sorted(B.ARTICLES.glob("*.md")):
@@ -77,7 +77,12 @@ def note_path(meta):
     if meta["type"] == "disambiguation":
         return B.DISAMBIGUATIONS / (meta["id"] + ".md")
     folder = "stations" if meta["type"] == "station" else "lines"
-    return B.NOTES / folder / str(int(meta["id"]) // 1000) / (meta["id"] + ".md")
+    # 文件名已改为 H1 标题，不能由 id 推出；按 id 在目录内查找。
+    for p in (B.NOTES / folder).glob("*.md"):
+        m, _ = B.parse(p)
+        if m.get("id") == meta.get("id"):
+            return p
+    raise SystemExit(f"找不到 id={meta.get('id')} 的笔记：{folder}/")
 
 
 def resolve(arg, sources):
@@ -152,7 +157,7 @@ def build_one(source, targets, article_names, counts):
 def main(argv):
     if not argv:
         print("用法: python tools/build_page.py <笔记路径|id|标题> [...]")
-        print("例:   python tools/build_page.py notes/stations/12/12392.md")
+        print("例:   python tools/build_page.py notes/stations/A丈亭站.md")
         return 2
     ensure_assets()
     sources, mtimes = scan_sources()

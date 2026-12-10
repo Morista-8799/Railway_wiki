@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>商丘站</title><link rel="stylesheet" href="../assets/wikipedia-modern.css?v=54"><link rel="icon" href="../assets/logo.svg"><style>
+#search-suggestions{font-size:13px;color:var(--wp-muted)}
+/* 车站 infobox 内的邻接示意片段（tools/infobox_snippets/<id>.html） */
+.ibadj-block{font-size:10px;margin:2px 0 6px;}
+.ibadj-cap{text-align:center;font-style:italic;color:var(--wp-muted);font-size:9px;padding:1px 0;}
+.ibadj-ends{display:flex;justify-content:space-between;gap:4px;}
+.ibadj-end{padding:2px 0;white-space:nowrap;}
+.ibadj-end.right{margin-left:auto;text-align:right;}
+.ibadj-stn{color:var(--wp-link);font-weight:bold;font-size:11px;}
+.ibadj-km{color:var(--wp-muted);font-size:11px;}
+.ibadj-km.pending{color:var(--wp-faint);}
+.ibadj-mid{display:flex;align-items:center;}
+.ibadj-dir{writing-mode:vertical-rl;font-size:9px;color:var(--wp-muted);padding:0 3px;}
+.ibadj-rail{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0;}
+.ibadj-unit{display:flex;flex-direction:column;}
+.ibadj-unit .rail{height:4px;width:100%;background:#e08a2e;}
+.ibadj-unit .rail.bare{background:var(--wp-text);}
+.ibadj-here{flex:0 0 92px;text-align:center;background:var(--wp-surface-container);padding:4px 2px;margin:0 4px;}
+.ibadj-here .nm{font-weight:bold;font-size:14px;}
+/* 正文「接入线路」：宽度钉死 600px，标注与两端站名同行 */
+.ij-section{width:600px;max-width:none;margin:0 auto;}
+.ij-section .ibadj-block{border:1px solid #000;padding:10px 14px;margin:0 0 10px;}
+.ij-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;}
+.ij-cap{font-style:italic;color:var(--wp-muted);font-size:12px;text-align:center;white-space:nowrap;}
+.ij-row .ibadj-stn,.ij-row .ibadj-km{font-size:14px;}
+.ij-section .ibadj-here .nm{font-size:16px;}
+.ij-section .ibadj-dir{font-size:12px;}
+.ij-section .placeholder{visibility:hidden;}
+</style></head><body class="wiki-page layout-wikipedia" data-page-kind="article" data-has-infobox="true"><div class="mw-layout"><aside id="mw-navigation" class="mw-toc-sidebar"><a class="mw-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="80" height="80"><span class="mw-brand-text"><strong>中国铁路百科</strong></span></a><div class="portal mw-side-nav"><h3>浏览</h3><ul><li><a href="../index.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>首页</a></li><li><a href="../random.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"/></svg>随机条目</a></li><li><a href="../recent.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3 9"/><path d="M3 3v6h6"/><path d="M12 7.5V12l3 2"/></svg>最近更改</a></li></ul></div><div class="portal mw-side-nav"><h3>板块</h3><ul><li><a href="../index.html?cat=station"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 12h.01"/><path d="M18 16h.01"/><path d="M22 7a1 1 0 0 0-1-1h-2a2 2 0 0 1-1.143-.359L13.143 2.36a2 2 0 0 0-2.286-.001L6.143 5.64A2 2 0 0 1 5 6H3a1 1 0 0 0-1 1v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"/><path d="M6 12h.01"/><path d="M6 16h.01"/><circle cx="12" cy="10" r="2"/></svg>车站</a></li><li><a href="../index.html?cat=line"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg>线路</a></li><li><a href="../index.html?cat=organization"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg>组织</a></li></ul></div><div class="portal mw-side-nav"><h3>工具</h3><ul><li><a href="../feedback.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M12 15h.01"/><path d="M12 7v4"/></svg>反馈问题</a></li><li><a href="../about.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>关于本站</a></li><li><a href="../license.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5"/></svg>版权声明</a></li></ul></div></aside><main id="content" class="mw-body" role="main"><div class="page-shell layout-wikipedia"><div id="view-read-content" class="wiki-view-pane"><div class="mw-title-row"><h1 class="firstHeading" id="firstHeading">商丘站</h1></div><article id="article-top"><p>商丘站位于河南省商丘市梁园区，始建于1913年，是陇海铁路、京九铁路与徐兰高速铁路、京港高速铁路交会的铁路枢纽。本站现由中国铁路郑州局集团有限公司管辖，为一等站。</p>
+<p>本站共有3个站场：普速场、徐兰场与京港场，总规模9台23线。</p>
+<p>本站站房分南、北两座，总建筑面积21151平方米，其中南站房5156平方米、北站房15995平方米，设计每小时发送旅客3000人次。</p>
+<h2 id="站场规模">站场规模</h2>
+<p>本站站场规模9台23线，其中普速场3台8线、徐兰场3台7线、京港场3台8线。</p>
+<table class="wikitable"><tr><td>车场</td><td>职能</td><td>规模</td></tr>
+<tr><td>普速场</td><td>陇海铁路普速旅客列车乘降</td><td>3台8线</td></tr>
+<tr><td>徐兰场</td><td>徐兰高速铁路动车组乘降</td><td>3台7线</td></tr>
+<tr><td>京港场</td><td>京港高速铁路动车组乘降</td><td>3台8线</td></tr>
+</table><p>徐兰场与京港场共用一座岛式站台。</p>
+<h2 id="接入线路">接入线路</h2>
+<div class="ij-section">
+<div class="ibadj-block">
+<div class="ij-row"><div></div><span class="ij-cap">距起讫站</span><div class="ibadj-end right"><span class="ibadj-stn">合肥北城</span> <span class="ibadj-km">378.0km &#8594;</span></div></div>
+<div class="ibadj-mid">
+<span class="ibadj-dir placeholder">上 行</span>
+<span class="ibadj-rail placeholder"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-here"><div class="nm">商合高铁</div></span>
+<span class="ibadj-rail"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-dir">下 行</span>
+</div>
+<div class="ij-row"><div></div><span class="ij-cap">距相邻站</span><div class="ibadj-end right"><span class="ibadj-stn">商丘东</span> <span class="ibadj-km">16.0km &#8594;</span></div></div>
+</div>
+<div class="ibadj-block">
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 552.0km</span> <span class="ibadj-stn">雄安</span></div><span class="ij-cap">距起讫站</span><div></div></div>
+<div class="ibadj-mid">
+<span class="ibadj-dir">上 行</span>
+<span class="ibadj-rail"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-here"><div class="nm">雄商高铁</div></span>
+<span class="ibadj-rail placeholder"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-dir placeholder">下 行</span>
+</div>
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 4.0km</span> <span class="ibadj-stn">秦庄所</span></div><span class="ij-cap">距相邻站</span><div></div></div>
+</div>
+<div class="ibadj-block">
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 677.0km</span> <span class="ibadj-stn">北京西</span></div><span class="ij-cap">距起讫站</span><div class="ibadj-end right"><span class="ibadj-stn">香港红磡</span> <span class="ibadj-km">1729.0km &#8594;</span></div></div>
+<div class="ibadj-mid">
+<span class="ibadj-dir">上 行</span>
+<span class="ibadj-rail"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-here"><div class="nm">京九线</div></span>
+<span class="ibadj-rail"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-dir">下 行</span>
+</div>
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 47.0km</span> <span class="ibadj-stn">曹县</span></div><span class="ij-cap">距相邻站</span><div class="ibadj-end right"><span class="ibadj-stn">商丘南</span> <span class="ibadj-km">10.0km &#8594;</span></div></div>
+</div>
+<div class="ibadj-block">
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 369.0km</span> <span class="ibadj-stn">连云港东</span></div><span class="ij-cap">距起讫站</span><div class="ibadj-end right"><span class="ibadj-stn">兰州</span> <span class="ibadj-km">1390.0km &#8594;</span></div></div>
+<div class="ibadj-mid">
+<span class="ibadj-dir">上 行</span>
+<span class="ibadj-rail"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-here"><div class="nm">陇海线</div></span>
+<span class="ibadj-rail"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-dir">下 行</span>
+</div>
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 20.0km</span> <span class="ibadj-stn">虞城县</span></div><span class="ij-cap">距相邻站</span><div class="ibadj-end right"><span class="ibadj-stn">宁陵县</span> <span class="ibadj-km">35.0km &#8594;</span></div></div>
+</div>
+<div class="ibadj-block">
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 4.0km</span> <span class="ibadj-stn">秦庄所</span></div><span class="ij-cap">距起讫站</span><div></div></div>
+<div class="ibadj-mid">
+<span class="ibadj-dir">上 行</span>
+<span class="ibadj-rail"><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-here"><div class="nm">秦商联络线</div></span>
+<span class="ibadj-rail placeholder"><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-dir placeholder">下 行</span>
+</div>
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 4.0km</span> <span class="ibadj-stn">秦庄所</span></div><span class="ij-cap">距相邻站</span><div></div></div>
+</div>
+<div class="ibadj-block">
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 167.0km</span> <span class="ibadj-stn">徐州东所</span></div><span class="ij-cap">距起讫站</span><div class="ibadj-end right"><span class="ibadj-stn">兰州西</span> <span class="ibadj-km">1281.0km &#8594;</span></div></div>
+<div class="ibadj-mid">
+<span class="ibadj-dir">上 行</span>
+<span class="ibadj-rail"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-here"><div class="nm">徐兰高速线</div></span>
+<span class="ibadj-rail"><span class="ibadj-unit"><i class="rail"></i></span><span class="ibadj-unit"><i class="rail"></i></span></span>
+<span class="ibadj-dir">下 行</span>
+</div>
+<div class="ij-row"><div class="ibadj-end left"><span class="ibadj-km">&#8592; 62.0km</span> <span class="ibadj-stn">砀山南</span></div><span class="ij-cap">距相邻站</span><div class="ibadj-end right"><span class="ibadj-stn">民权北</span> <span class="ibadj-km">50.0km &#8594;</span></div></div>
+</div>
+</div>
+<h2 id="历史">历史</h2>
+<p>民国2年（1913年）3月，陇海铁路汴徐段由法国人监督兴建，最初将车站选在商丘县城北关外，因当地士绅反对而北移，朱集车站由此设立。</p>
+<p>民国4年（1915年）5月，朱集车站工程基本竣工，建成法式站房1座（283平方米）、土站台2座（共长400米）。</p>
+<p>民国5年（1916年）1月，陇海铁路开徐段正式售票营运。</p>
+<p>民国8年（1919年），朱集站易名归德府车站；民国9年（1920年）改称商丘县车站。</p>
+<p>民国17年（1928年），陇海铁路管理权收归国有；民国19年（1930年）11月，车站隶属陇海铁路管理局。</p>
+<p>民国22年（1933年）9月，站名正式改称商丘车站，铁路电报由法文改为中文四码。</p>
+<p>1936年春，商丘县征集民工围绕车站修筑寨墙、沿墙植树，时称「朱集森林寨」，占地超过当时商丘县城。</p>
+<p>1984年，车站原址重建。</p>
+<p>2015年10月，北站房开工建设；2018年2月，北广场投入运营，车站形成南北两个站房。</p>
+<p>2026年9月28日，京雄商高速铁路（京港高铁雄安至商丘段）开通运营，商丘站为本线南端终点，京港场3台8线随之投用。</p>
+<h2 id="站名沿革">站名沿革</h2>
+<table class="wikitable"><tr><td>时期</td><td>站名</td><td>备注</td></tr>
+<tr><td>1913年—1919年</td><td>朱集站</td><td>陇海铁路汴徐段建站时名称</td></tr>
+<tr><td>1919年—1920年</td><td>归德府站</td><td>朱集站易名</td></tr>
+<tr><td>1920年—1933年</td><td>商丘县站</td><td>1928年铁路管理权收归国有</td></tr>
+<tr><td>1933年至今</td><td>商丘站</td><td>1933年9月定名，沿用至今</td></tr>
+</table><h2 id="站名由来">站名由来</h2>
+<p>车站初名朱集站，因站址所在的朱集村得名。</p>
+<p>朱集在明永乐年间为朱、孙、乔、刘四姓聚居村落，称乔家集；清康熙四十四年（1705年）改称朱孙集，后简称朱集。</p>
+<p>1933年，站名改用县名「商丘」。</p>
+<h2 id="运营情况">运营情况</h2>
+<p>截至2020年4月，南北站房暂不能互通：乘坐徐兰高速铁路、京港高速铁路列车的旅客由北站房进站，乘坐普速列车的旅客由南站房进站。</p>
+<p>车站距连云港东站369千米、兰州站1390千米、北京西站677千米、常平站1638千米。</p></article><div class="catlinks"><span class="catlinks-label">分类：</span><ul class="catlinks-list"><li class="catlinks-item"><a href="../index.html">车站</a></li></ul></div></div><footer class="wiki-footer"><p>Powered by the <a href="https://github.com/wazootech/wiki">Wiki CLI</a> · 本网站内容受 <a href="../license.html">CC BY-NC-SA 4.0</a> 协议保护</p></footer></div></main><aside class="mw-right-col"><div class="mw-side-search"><div class="mw-search-box"><button type="button" class="mw-search-btn" onclick="doSearch(null)" aria-label="搜索" title="搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg></button><input type="search" id="searchInput" class="mw-search-input" placeholder="搜索百科词条" autocomplete="off" oninput="onSearchInput(event)" onkeydown="handleSearchKey(event)"></div><div id="search-suggestions" class="search-suggestions" style="display:none"></div></div><table class="infobox"><tbody><tr><th colspan="2" class="infobox-title">商丘站</th></tr><tr><td colspan="2" class="infobox-image"><div class="infobox-image-placeholder">暂无图片</div></td></tr><tr><th colspan="2" class="infobox-section">基本信息</th></tr><tr><th class="infobox-key">行政区划</th><td>河南省商丘市</td></tr><tr><th class="infobox-key">等级</th><td>一等站</td></tr><tr><th class="infobox-key">始建年份</th><td>1913</td></tr><tr><th class="infobox-key">运营状态</th><td>运营中</td></tr><tr><th colspan="2" class="infobox-section">信息代码</th></tr><tr><th class="infobox-key">电报略码</th><td>SQF</td></tr><tr><th class="infobox-key">TMIS</th><td>38702</td></tr><tr><th colspan="2" class="infobox-section">其他信息</th></tr><tr><th class="infobox-key">地址</th><td>河南省商丘市梁园区站前路59号</td></tr><tr><th rowspan="2" class="infobox-key">经纬度</th><td>34.45230101°N</td></tr><tr><td>115.66454302°E</td></tr></tbody></table><div id="toc-float" class="toc-float"><div class="mw-toc-head"><strong>目录</strong></div><ul id="toc-list" class="mw-toc-list"><li><a href="#firstHeading">概述</a></li><li><a href="#接入线路">接入线路</a></li><li><a href="#站场规模">站场规模</a></li><li><a href="#历史">历史</a></li><li><a href="#站名沿革">站名沿革</a></li><li><a href="#站名由来">站名由来</a></li><li><a href="#运营情况">运营情况</a></li></ul></div></aside><button id="navToggle" class="nav-toggle" type="button" onclick="toggleNav()" aria-label="展开左栏" title="展开左栏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button id="searchToggle" class="search-toggle" type="button" onclick="toggleSearch()" aria-label="打开搜索" title="搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg></button><div id="floatSearch" class="float-search"><div class="mw-search-box"><input type="search" id="floatSearchInput" class="mw-search-input" placeholder="搜索百科词条" autocomplete="off" oninput="onSearchInput(event,`float-suggestions`)" onkeydown="handleSearchKey(event,`float-suggestions`)"><button type="button" class="mw-search-btn" onclick="doSearch(null,document.getElementById(`floatSearchInput`))" aria-label="搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg></button></div><div id="float-suggestions" class="search-suggestions" style="display:none"></div></div><button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="切换为深色模式" title="切换深色 / 浅色"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div><script>function doSearch(e,input){if(e)e.preventDefault();var el=input||document.getElementById('searchInput');var v=el?el.value.trim():'';location.href='../index.html'+(v?'?q='+encodeURIComponent(v):'');return false;}function onSearchInput(e,sugId){var q=e.target.value.trim(),box=document.getElementById(sugId||'search-suggestions');if(!q){box.style.display='none';box.replaceChildren();return;}box.replaceChildren();var item=document.createElement('div');item.className='suggestion-item';var t=document.createElement('span');t.className='suggestion-title';t.textContent='搜索：'+q;var s=document.createElement('span');s.className='suggestion-type';s.textContent='回车';item.appendChild(t);item.appendChild(s);item.onclick=function(){doSearch(null);};box.appendChild(item);box.style.display='block';}function handleSearchKey(e,sugId){var box=document.getElementById(sugId||'search-suggestions');if(e.key==='Enter'){doSearch(e,e.target);}else if(e.key==='Escape'){box.style.display='none';}}function toggleSearch(){var open=document.body.classList.toggle('search-open');if(open){var i=document.getElementById('floatSearchInput');if(i)i.focus();}else{var s=document.getElementById('float-suggestions');if(s)s.style.display='none';}}function toggleTheme(){var dark=document.body.classList.toggle('wp-color-dark');try{localStorage.setItem('wp_color',dark?'dark':'light');}catch(e){}updateThemeIcon();}function updateThemeIcon(){var b=document.getElementById('themeToggle');if(b){var dark=document.body.classList.contains('wp-color-dark');b.setAttribute('aria-label',dark?'切换为浅色模式':'切换为深色模式');}}function toggleNav(){var open=document.body.classList.toggle('nav-open');var b=document.getElementById('navToggle');if(b){var t=open?'收起左栏':'展开左栏';b.setAttribute('aria-label',t);b.setAttribute('title',t);}}document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(document.body.classList.contains('search-open'))toggleSearch();else if(document.body.classList.contains('nav-open'))toggleNav();}});window.addEventListener('resize',function(){if(window.innerWidth>1370){if(document.body.classList.contains('nav-open'))toggleNav();if(document.body.classList.contains('search-open'))toggleSearch();}},{passive:true});(function(){var c='light';try{c=localStorage.getItem('wp_color')||'light';}catch(e){}if(c==='dark')document.body.classList.add('wp-color-dark');updateThemeIcon();})();(function(){var f=document.getElementById('toc-float');if(!f)return;var links=f.querySelectorAll('a'),targets=[];for(var i=0;i<links.length;i++){var id=decodeURIComponent(links[i].getAttribute('href').slice(1));var el=document.getElementById(id);if(el)targets.push({a:links[i],el:el});}function upd(){var ib=document.querySelector('.mw-right-col .infobox');var ibBottom=ib?ib.getBoundingClientRect().bottom+window.scrollY:0;var maxScroll=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);f.classList.toggle('toc-visible',!ib||window.scrollY>=ibBottom+200||window.scrollY>=maxScroll-120);var cur=null;for(var j=0;j<targets.length;j++){if(targets[j].el.getBoundingClientRect().top<=180)cur=targets[j].a;}for(var j=0;j<links.length;j++){links[j].classList.toggle('active',links[j]===cur);}}var tick=false;window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){upd();tick=false;});}},{passive:true});window.addEventListener('resize',upd,{passive:true});upd();})();</script></body></html>

@@ -177,6 +177,11 @@ def md_key(file):
     return norm[6:] if norm.startswith("notes/") else norm
 
 
+def note_rel(path, kind):
+    """条目 HTML 的输出相对路径：与 notes/ 下的 H1 标题扁平文件名一一对应。"""
+    return Path(kind + "s") / (path.stem + ".html")
+
+
 def inline(text, targets):
     text = escape(text)
     text = re.sub(r"'''(.+?)'''", r"<strong>\1</strong>", text)
@@ -483,8 +488,8 @@ def main():
     sources = []
     md_paths = {}
     mtimes = {}
-    # stations/ 已扁平化为 <站名>.md（lines/ 仍按 id//1000 分目录）；
-    # 两类笔记都靠 frontmatter 的 type/id 识别，不依赖文件名或所在目录。
+    # stations/ 与 lines/ 均已按 H1 标题扁平命名：站点路径与笔记文件名一一对应；
+    # 两类笔记靠 frontmatter 的 type/id 识别，文件名只决定输出路径。
     for path in sorted(NOTES.glob("**/*.md")):
         if path.name == "README.md":
             continue
@@ -493,7 +498,7 @@ def main():
         if kind not in ("station", "line") or not id_:
             continue
         title = meta.get("name", "") + ("站" if kind == "station" else "")
-        rel = Path(kind + "s") / str(int(id_) // 1000) / (id_ + ".html")
+        rel = note_rel(path, kind)
         md_paths[str(path.relative_to(NOTES)).replace(os.sep, "/")[:-3]] = str(rel).replace(os.sep, "/")
         sources.append((title, rel, meta, strip_private(body)))
         mtimes[title] = path.stat().st_mtime

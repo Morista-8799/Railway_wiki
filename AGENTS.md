@@ -20,7 +20,7 @@
 | 路径 | 说明 |
 |---|---|
 | `notes/stations/<站名>.md` | 车站笔记，按 H1 标题扁平命名；前缀 `A`=废弃、`B`=在建 |
-| `notes/lines/<id//1000>/<id>.md` | 线路笔记，按 id 分目录 |
+| `notes/lines/<线名>.md` | 线路笔记，按 H1 标题扁平命名 |
 | `notes/organizations/` | 组织机构条目 |
 | `notes/articles/` | 仅 `index.md`（首页标题与简介）发布；其余文件不放这里 |
 | `notes/disambiguations/` | 消歧义页；`_模板.md` 不发布 |
