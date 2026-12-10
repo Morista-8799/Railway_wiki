@@ -39,7 +39,7 @@
 ## 5. Git
 
 - `sources/` 与 `.mem/` 不进 git；PDF、`.bak` 一律不入库。
-- `sources/` 的完整性由根目录 `sources.manifest.tsv` 校验：每行 `sha256 <TAB> 字节数 <TAB> 相对路径`，重下资料后逐行比对。
+- `sources/` 的完整性由根目录 `sources.manifest.tsv` 校验，列序为 `标题 <TAB> 类目 <TAB> 字节数 <TAB> sha256 <TAB> 相对路径 <TAB> 备注`。标题由文件名转写，可据此重新检索原书；重下资料后按路径、字节数、sha256 逐行比对。
 - 提交前先看 `git status`，确认没有二进制、备份文件和临时文件混入。
 - 提交信息写清本次改动范围。
 
