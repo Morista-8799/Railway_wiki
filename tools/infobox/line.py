@@ -8,10 +8,14 @@
 
 【取值约定】
 - 缺省不显示：字段缺失、空串或 NULL 的行整行不输出，不写「未查到」、不推算。
+- 分段口径：设计速度、正线数目、电气化三个字段支持多行，行分隔符为 `<br>`，
+  每行写「起点站-终点站 值」，按线路里程顺序自上而下排列；各段值相同时只写一行总值。
+  渲染为同一项目名下的多行单元格（rowspan），不合并、不折算。
 - 运营速度只在正文写明且与设计速度不同时写入 frontmatter；与设计速度相同的条目不填，免出重复行。
 - 建成年份只显示单一数字年份；多段建成的条目（build_year 记 aggregate）不显示。
-- 设计速度 MULTI = 分段异速，显示「多速度（分段）」；正线数目 1／2／multi → 单线／双线／多线。
-- 电气化 1／0 → 是／否。
+- 设计速度 纯数字 → 补单位 km/h；MULTI = 分段异速（旧写法，显示「多速度（分段）」）。
+- 正线数目 1／2／multi → 单线／双线／多线；分段写法沿用「XX站-XX站 双线」原样输出。
+- 电气化 1／0 → 是／否；全线电气化写「全线」；分段写「XX站-XX站 电气化／未电气化」。
 - 线路长度取 km（工务里程），单位千米；计价里程 km_price 不进信息框，避免与工务里程混同。
 - 新增字段一律存自由文本，单位写进值里（如「4.4 米」「6‰」「CTCS-2」），信息框原样输出。
 """
@@ -24,23 +28,35 @@ _TRACKS = {"1": "单线", "2": "双线", "multi": "多线"}
 _STATUS = {"operating": "运营中", "building": "在建"}
 
 
-def _speed(val):
-    """设计速度：数字补单位，MULTI 记作多速度。"""
+def _parts(val):
+    """把 frontmatter 值按 `<br>` 切成非空行；无值返回空表。"""
     if val is None:
-        return None
+        return []
+    return [p.strip() for p in str(val).split("<br>") if p.strip()]
+
+
+def _lines(fn, val):
+    """逐行套用 fn，转义后以 <br> 连接；全空时返回 None。"""
+    lines = [fn(p) for p in _parts(val)]
+    lines = [x for x in lines if x]
+    return "<br>".join(escape(x) for x in lines) if lines else None
+
+
+def _speed(val):
+    """设计速度：纯数字补单位 km/h，MULTI 记作多速度，其余原样。"""
     if val.upper() == "MULTI":
         return "多速度（分段）"
     if re.fullmatch(r"\d+(\.\d+)?", val):
-        return f"{val} 千米/小时"
+        return f"{val}km/h"
     return val
 
 
 def _tracks(val):
-    return _TRACKS.get(val.lower(), f"{val} 线") if val else None
+    return _TRACKS.get(val.lower(), val)
 
 
 def _electrified(val):
-    return {"1": "是", "0": "否"}.get(val)
+    return {"1": "是", "0": "否"}.get(val, val)
 
 
 def _year(val):
@@ -62,19 +78,19 @@ def render(title, meta):
     groups = []
 
     basic = []
-    design = _speed(get("design_speed_kmh"))
+    design = _lines(_speed, get("design_speed_kmh"))
     if design:
-        basic.append(("设计速度", escape(design)))
+        basic.append(("设计速度", design))
     oper = get("operating_speed_kmh")
     if oper:
         basic.append(("运营速度", escape(oper)))
     technical = get("technical")
     if technical:
-        basic.append(("技术等级", escape(technical)))
-    tracks = _tracks(get("main_tracks"))
+        basic.append(("技术等级", _lines(lambda v: v, technical)))
+    tracks = _lines(_tracks, get("main_tracks"))
     if tracks:
-        basic.append(("正线数目", escape(tracks)))
-    electrified = _electrified(get("electrified"))
+        basic.append(("正线数目", tracks))
+    electrified = _lines(_electrified, get("electrified"))
     if electrified:
         basic.append(("电气化", electrified))
     year = _year(get("build_year"))
