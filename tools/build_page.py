@@ -30,14 +30,14 @@ def scan_sources():
             continue
         title = meta.get("name", "") + ("站" if kind == "station" else "")
         rel = Path(kind + "s") / str(int(id_) // 1000) / (id_ + ".html")
-        sources.append((title, rel, meta, body))
+        sources.append((title, rel, dict(meta, _path=str(path)), body))
         mtimes[title] = path.stat().st_mtime
     for path in sorted(B.ARTICLES.glob("*.md")):
         meta, body = B.parse(path)
         if meta.get("type") != "schema:Article":
             continue
         title = next((l[2:].strip() for l in body.splitlines() if l.startswith("# ")), path.stem)
-        meta = dict(meta, type="article", id=path.stem, name=title)
+        meta = dict(meta, type="article", id=path.stem, name=title, _path=str(path))
         rel = Path("articles") / path.stem / "index.html"
         sources.append((title, rel, meta, body))
         mtimes[title] = path.stat().st_mtime
@@ -46,8 +46,20 @@ def scan_sources():
         if meta.get("type") != "organization":
             continue
         title = next((l[2:].strip() for l in body.splitlines() if l.startswith("# ")), path.stem)
-        meta = dict(meta, type="organization", id=path.stem, name=title)
+        meta = dict(meta, type="organization", id=path.stem, name=title, _path=str(path))
         rel = Path("organizations") / path.stem / "index.html"
+        sources.append((title, rel, meta, body))
+        mtimes[title] = path.stat().st_mtime
+    for path in sorted(B.DISAMBIGUATIONS.glob("*.md")):
+        if path.name.startswith("_"):
+            continue
+        meta, body = B.parse(path)
+        if meta.get("type") != "disambiguation":
+            continue
+        title = meta.get("name") or next(
+            (l[2:].strip() for l in body.splitlines() if l.startswith("# ")), path.stem)
+        meta = dict(meta, type="disambiguation", id=path.stem, name=title, _path=str(path))
+        rel = Path("disambiguations") / path.stem / "index.html"
         sources.append((title, rel, meta, body))
         mtimes[title] = path.stat().st_mtime
     return sources, mtimes
@@ -55,10 +67,15 @@ def scan_sources():
 
 def note_path(meta):
     """由 meta 反推笔记源文件路径。"""
+    # 扫源时记录过实际路径；车站笔记已扁平命名，不能由 id 推出路径。
+    if meta.get("_path"):
+        return Path(meta["_path"])
     if meta["type"] == "article":
         return B.ARTICLES / (meta["id"] + ".md")
     if meta["type"] == "organization":
         return B.ORGANIZATIONS / (meta["id"] + ".md")
+    if meta["type"] == "disambiguation":
+        return B.DISAMBIGUATIONS / (meta["id"] + ".md")
     folder = "stations" if meta["type"] == "station" else "lines"
     return B.NOTES / folder / str(int(meta["id"]) // 1000) / (meta["id"] + ".md")
 
@@ -121,12 +138,13 @@ def build_one(source, targets, article_names, counts):
     local_targets = {}
     for t in (re.findall(r"\[\[([^\]|]+)", body)
               + re.findall(r"\[([^\]]+)\]\(([^)]+)\)", body)):
-        key = t[1][:-3] if isinstance(t, tuple) else t
+        key = B.md_key(t[1]) if isinstance(t, tuple) else t
         if key in targets:
             local_targets[key] = local(key)
     local_targets.update({t: local(t) for t in links if t in targets})
     inner, infobox = B.page_inner(title, meta, body, here, local_targets, links)
-    html = B.shell(title, here, inner, counts, body, infobox=infobox)
+    page_kind = "disambiguation" if meta["type"] == "disambiguation" else "article"
+    html = B.shell(title, here, inner, counts, body, page_kind=page_kind, infobox=infobox)
     target.write_text(html, encoding="utf-8", newline="\n")
     return target
 
@@ -140,7 +158,11 @@ def main(argv):
     sources, mtimes = scan_sources()
     targets = {t: os.path.relpath(str(B.OUT / r), str(B.OUT)).replace(os.sep, "/")
                for t, r, _, _ in sources}
-    targets.update({m["id"]: targets[t] for t, _, m, _ in sources if m["type"] == "article"})
+    targets.update({m["id"]: targets[t] for t, _, m, _ in sources
+                    if m["type"] in ("article", "organization", "disambiguation")})
+    # 与全量构建一致：md 相对链接按 notes/ 下的路径键解析。
+    targets.update({B.md_key(str(Path(m["_path"]).relative_to(B.NOTES))): targets[t]
+                    for t, _, m, _ in sources if m.get("_path")})
     article_names = {m["id"]: t for t, _, m, _ in sources if m["type"] == "article"}
     counts = (sum(1 for _, _, m, _ in sources if m["type"] == "station"),
               sum(1 for _, _, m, _ in sources if m["type"] == "line"),

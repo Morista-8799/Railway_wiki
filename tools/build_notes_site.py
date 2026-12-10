@@ -13,10 +13,16 @@ import os
 import re
 import shutil
 
+from infobox import article as article_infobox
+from infobox import line as line_infobox
+from infobox import organization as organization_infobox
+from infobox import station as station_infobox
+
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "notes"
 ARTICLES = ROOT / "notes" / "articles"
 ORGANIZATIONS = ROOT / "notes" / "organizations"
+DISAMBIGUATIONS = ROOT / "notes" / "disambiguations"
 SKIN_ROOT = ROOT / "tools" / "skin"
 SKIN = SKIN_ROOT / os.environ.get("WIKI_SKIN", "ChinaRailwayWiki")
 OUT = ROOT / "site"
@@ -54,120 +60,6 @@ EXTRA_CSS = """
 # 不发布到 HTML 的二级章节：内部考据临时区与参考文献列表。
 # 笔记源文件保持原样，只在构建时剔除。
 SKIP_SECTIONS = ("参考文献", "临时区")
-
-
-# ---- 车站「行政区划」：按 skills/model-article/references/撤县设区车站位置写法名单.md ----
-# 名单是讨论稿，直接读源文件，名单修订后重建即生效，不在脚本里另抄一份。
-_ADMIN_REF = ROOT / "skills" / "model-article" / "references" / "撤县设区车站位置写法名单.md"
-
-_PROV_PATTERN = ("(?:内蒙古自治区|广西壮族自治区|西藏自治区|宁夏回族自治区|新疆维吾尔自治区|"
-                 "黑龙江省|吉林省|辽宁省|河北省|河南省|山东省|山西省|陕西省|甘肃省|青海省|"
-                 "四川省|贵州省|云南省|湖南省|湖北省|安徽省|江苏省|浙江省|福建省|江西省|"
-                 "广东省|海南省|台湾省|北京市|天津市|上海市|重庆市)")
-_SHORT_REGION = {"内蒙古自治区": "内蒙古", "广西壮族自治区": "广西", "西藏自治区": "西藏",
-                 "宁夏回族自治区": "宁夏", "新疆维吾尔自治区": "新疆"}
-_MUNICIPAL = {"北京": "北京市", "天津": "天津市", "上海": "上海市", "重庆": "重庆市"}
-_NATIONS = ("蒙古族|回族|藏族|维吾尔族|苗族|彝族|壮族|布依族|朝鲜族|满族|侗族|瑶族|白族|"
-            "土家族|哈尼族|哈萨克族|傣族|黎族|傈僳族|佤族|畲族|高山族|拉祜族|水族|东乡族|"
-            "纳西族|景颇族|柯尔克孜族|土族|达斡尔族|仫佬族|羌族|布朗族|撒拉族|毛南族|仡佬族|"
-            "锡伯族|阿昌族|普米族|塔吉克族|怒族|乌孜别克族|俄罗斯族|鄂温克族|德昂族|保安族|"
-            "裕固族|京族|塔塔尔族|独龙族|鄂伦春族|赫哲族|门巴族|珞巴族|基诺族")
-
-
-def _load_district_lists():
-    """读名单的甲（独立型）与乙（粘连型·被吞并片区）两节，返回按省份索引的映射。"""
-    if not _ADMIN_REF.exists():
-        return {}, {}
-    text = _ADMIN_REF.read_text(encoding="utf-8")
-
-    def section(start, end):
-        i = text.index(start)
-        j = text.index(end, i)
-        return text[i:j]
-
-    jia, yi = {}, {}
-    for line in section("## 三、甲（独立型）", "## 四、乙（粘连型）").splitlines():
-        m = re.match(r"- ([^：]+)：(.+)", line.strip())
-        if m and m.group(2) != "无":
-            jia[m.group(1)] = set(re.findall(r"[一-龥]+", m.group(2)))
-    for line in section("## 四、乙（粘连型）", "### 仍为县的").splitlines():
-        m = re.match(r"- ([^：]+)：(.+)", line.strip())
-        if m and m.group(2) != "无":
-            districts = {}
-            for part in re.split(r"[；;]", m.group(2)):
-                name = re.match(r"s*([^（；;]+)", part)
-                if not name or not name.group(1).strip():
-                    continue
-                merged = re.search(r"（([^）]*)）", part)
-                districts[name.group(1).strip()] = (
-                    set(re.findall(r"[一-龥]+", merged.group(1))) if merged else set())
-            yi[m.group(1)] = districts
-    return jia, yi
-
-
-_JIA_DISTRICTS, _YI_DISTRICTS = _load_district_lists()
-# 名单是讨论稿，滨海新区（塘沽/汉沽/大港合并、独立于天津主城）尚未列入，按甲处理。
-_JIA_DISTRICTS.setdefault("天津", set()).add("滨海新")
-
-
-def _short_autonomous_county(county):
-    """峨边彝族自治县 → 峨边县：剥掉结尾的民族名再补「县」。"""
-    m = re.match(r"^(.+?)自治县$", county)
-    if not m:
-        return county
-    name = re.sub(r"(?:" + _NATIONS + r")+$", "", m.group(1))
-    return name + "县"
-
-
-def admin_division(address):
-    """把详细地址归纳为百科体「行政区划」：省/自治区简称 + 依甲乙丙分档的市/县/区(+镇)。"""
-    if not address or address == "NULL":
-        return None
-    # 个别笔记地址有重复前缀（「齐齐哈尔市省泰来县」），先规整。
-    address = re.sub(r"(市|区|县)省", r"\1", address)
-    m = re.match(r"^(" + _PROV_PATTERN + r")", address)
-    if not m:
-        return None
-    prov_raw = m.group(1)
-    prov = _SHORT_REGION.get(prov_raw, _MUNICIPAL.get(prov_raw, prov_raw))
-    pk = re.sub(r"(省|市)$", "", prov_raw)
-    rest = address[m.end():]
-
-    prefecture = None
-    # 裸「州」后不接「市」= 自治州简称（湘西州、阿坝州），先截；否则截到「市」（永州市）。
-    m = re.match(r"^(.+?州(?![市区])|.+?市|.+?自治州|.+?地区|.+?盟)", rest)
-    if m:
-        prefecture = m.group(1)
-        rest = rest[m.end():]
-    county = None
-    m = re.match(r"^(.+?(?:自治县|县|区|旗|市))", rest)
-    if m:
-        county = m.group(1)
-        rest = rest[m.end():]
-    town = None
-    m = re.match(r"^(.+?(?:镇|乡|苏木))", rest)
-    if m:
-        town = m.group(1)
-
-    def city_prefix():
-        return prov + prefecture if prefecture else prov
-
-    # 市辖区：甲（独立型）写「市+区」；乙（粘连型）落在被吞并片区写市、否则写区；丙（主城型）写市。
-    if county and county.endswith("区"):
-        dname = county[:-1]
-        if dname in _JIA_DISTRICTS.get(pk, set()):
-            return city_prefix() + county
-        yi = _YI_DISTRICTS.get(pk, {})
-        if dname in yi:
-            town_name = town[:-1] if town else ""
-            if town_name and town_name in yi[dname]:
-                return city_prefix()
-            return city_prefix() + county
-        return city_prefix()
-    if county:
-        # 地级市/自治州/地区/盟在县级单元前省略；自治县用简称；乡镇档补镇名。
-        return prov + _short_autonomous_county(county) + (town or "")
-    return city_prefix()
 
 
 def strip_private(body):
@@ -248,6 +140,20 @@ ICON_INFO = (_SVG_OPEN + '<circle cx="12" cy="12" r="10"/>'
 ICON_LICENSE = (_SVG_OPEN + '<circle cx="12" cy="12" r="9"/>'
                 '<path d="M14.5 9.5a3.5 3.5 0 1 0 0 5"/></svg>')
 
+# 消歧义提示栏图标：本地手绘的弯曲箭号（形制参照维基百科提示栏箭号），
+# 不取自任何图标库，无外部出处；如需换用有出处的图标，替换此处的 path 即可。
+ICON_DAB = ('<svg class="hatnote-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M4 20c0-8.5 5-13 14-13"/>'
+            '<path d="m13 3 5 4-5 4"/></svg>')
+
+# 消歧义页页脚固定提示，措辞同维基百科消歧义模板。
+DAB_FOOTER = ('<div class="hatnote hatnote-dab" role="note">' + ICON_DAB
+              + '<span class="hatnote-body"><strong>这是一个消歧义页</strong>，'
+              '罗列了有相同或相近的标题，但内容不同的条目。'
+              '<br>如果您是通过某条目的内部链接而转到本页，'
+              '希望您能协助修正该处的内部链接，将它指向正确的条目。</span></div>')
+
 
 def parse(path):
     text = path.read_text(encoding="utf-8")
@@ -296,6 +202,11 @@ def inline(text, targets):
 
 
 def body_html(body, targets):
+    """把笔记正文渲染为 HTML。
+
+    独占一行的 `{{消歧义|文字}}`（或 `{{hatnote|文字}}`）渲染为消歧义提示栏，
+    其余行沿用原有的标题／表格／列表／段落规则。
+    """
     out, in_list = [], False
     def close_list():
         nonlocal in_list
@@ -310,7 +221,13 @@ def body_html(body, targets):
         if re.match(r"^\*\s*\[\d+\]\s*", line):
             close_list()
             continue
-        if line.startswith("## "):
+        note = re.match(r"^\{\{(?:hatnote|消歧义)\|(.+)\}\}$", line)
+        if note:
+            close_list()
+            out.append('<div class="hatnote" role="note">' + ICON_DAB
+                       + '<span class="hatnote-body">' + inline(note.group(1), targets)
+                       + "</span></div>")
+        elif line.startswith("## "):
             close_list()
             heading = line[3:]
             out.append(f'<h2 id="{escape(heading)}">{escape(heading)}</h2>')
@@ -345,7 +262,8 @@ def shell(title, here, inner, counts, source, page_kind="article", infobox=""):
     if 'id="接入线路"' in inner and "接入线路" not in headings:
         headings.insert(0, "接入线路")
     if not headings:
-        headings = ["车站", "线路", "考据文章"]
+        # 消歧义页通常只有条目清单，没有二级标题；目录只留「概述」。
+        headings = [] if page_kind == "disambiguation" else ["车站", "线路", "考据文章"]
     # 目录第一行固定为「概述」，指向页首标题；源里的一级标题不再入目录
     toc_items = '<li><a href="#firstHeading">概述</a></li>' + "".join(
         f'<li><a href="#{escape(h)}">{escape(h)}</a></li>' for h in headings)
@@ -500,121 +418,34 @@ def shell(title, here, inner, counts, source, page_kind="article", infobox=""):
 def page_inner(title, meta, body, here, targets, related):
     kind = meta["type"]
     cat = ("车站" if kind == "station" else "线路" if kind == "line"
-           else "组织" if kind == "organization" else "考据文章")
-    # infobox 按「分栏」组织：每栏一个通栏标题，下面是若干「项目 / 值」行。
-    # groups = [(栏标题 或 None, [(项目, 值 HTML), ...]), ...]
-    groups = []
-    if kind == "article":
-        src = f"notes/articles/{meta['id']}.md"
-        groups.append((None, [("栏目", escape(meta.get("schema:articleSection", ""))),
-                              ("源", f"<code>{escape(src)}</code>")]))
+           else "组织" if kind == "organization"
+           else "消歧义" if kind == "disambiguation" else "考据文章")
+    # 信息框按条目类型分模板，各模板见 tools/infobox/。
+    if kind == "station":
+        infobox = station_infobox.render(title, meta, body)
+    elif kind == "line":
+        infobox = line_infobox.render(title, meta)
     elif kind == "organization":
-        src = f"notes/organizations/{meta['id']}.md"
-        groups.append((None, [("类型", "组织机构"), ("源", f"<code>{escape(src)}</code>")]))
-    elif kind == "station":
-        def present(key):
-            val = meta.get(key)
-            return val if val and val != "NULL" else None
-
-        # 邮编：正文里的「邮政编码：123456」，仅对已写明的车站显示。
-        def postcode():
-            m = re.search(r"邮政编码[：:]\s*(\d{6})", body)
-            return m.group(1) if m else None
-
-        basic = []
-        div = admin_division(present("address"))
-        if div:
-            basic.append(("行政区划", escape(div)))
-        type_val = present("station_type")
-        if type_val:
-            basic.append(("类型", escape(str(type_val))))
-        grade = present("station_grade")
-        if grade:
-            basic.append(("等级", escape(str(grade) + "站")))
-        for key, label in (("build_year", "始建年份"), ("status", "运营状态")):
-            val = present(key)
-            if val:
-                basic.append((label, escape(str(val))))
-        if basic:
-            groups.append(("基本信息", basic))
-
-        # 铁路信息代码：电报略码按路内习惯全大写，拼音码须为 3 位小写字母
-        # （源数据里 2/4/5 位是异常的，不输出），TMIS 取专门字段、缺省用 id。
-        codes = []
-        tele = present("telecode")
-        if tele:
-            codes.append(("电报略码", escape(str(tele).upper())))
-        py = present("pinyin_abbr")
-        py = str(py).lower() if py else None
-        if py and re.fullmatch(r"[a-z]{3}", py):
-            codes.append(("拼音码", escape(str(py).lower())))
-        tmis = present("tmis") or present("id")
-        if tmis:
-            codes.append(("TMIS", escape(str(tmis))))
-        if codes:
-            groups.append(("信息代码", codes))
-
-        other = []
-        addr = present("address")
-        if addr:
-            other.append(("地址", escape(str(addr))))
-        pc = postcode()
-        if pc:
-            other.append(("邮编", escape(pc)))
-        lat, lng = present("lat"), present("lng")
-        if lat and lng:
-            other.append(("经纬度", f"{escape(str(lat))}°N<br>{escape(str(lng))}°E"))
-        if other:
-            groups.append(("其他信息", other))
-    else:  # line：沿用原来的平铺字段，不改变既有内容
-        rows = []
-        for key, label in (("station_grade", "车站等级"),
-                           ("station_type", "车站类型"),
-                           ("build_year", "始建年份"),
-                           ("telecode", "电报码"),
-                           ("pinyin_abbr", "拼音码"),
-                           ("tmis", "TMIS"),
-                           ("status", "运营状态")):
-            val = meta.get(key)
-            if key == "tmis" and not val:
-                val = meta.get("id")
-            if val and val != "NULL":
-                rows.append((label, escape(str(val))))
-        lat, lng = meta.get("lat"), meta.get("lng")
-        if lat and lng and lat != "NULL" and lng != "NULL":
-            rows.append(("经纬度", f"{escape(lat)}°N<br>{escape(lng)}°E"))
-        if rows:
-            groups.append((None, rows))
-    infobox = '<table class="infobox"><tbody>'
-    infobox += f'<tr><th colspan="2" class="infobox-title">{escape(title)}</th></tr>'
-    infobox += '<tr><td colspan="2" class="infobox-image">'
-    infobox += '<div class="infobox-image-placeholder">暂无图片</div></td></tr>'
-    for section, rows in groups:
-        if section:
-            infobox += f'<tr><th colspan="2" class="infobox-section">{escape(section)}</th></tr>'
-        for k, v in rows:
-            parts = v.split("<br>")
-            if len(parts) > 1:
-                infobox += (f'<tr><th rowspan="{len(parts)}" class="infobox-key">{escape(k)}</th>'
-                            f'<td>{parts[0]}</td></tr>')
-                for part in parts[1:]:
-                    infobox += f'<tr><td>{part}</td></tr>'
-            else:
-                infobox += f'<tr><th class="infobox-key">{escape(k)}</th><td>{v}</td></tr>'
-    # 可选：车站 infobox 追加自定义 HTML 片段（如邻接车站示意）。
-    # 片段按条目 id 命名，放在 tools/infobox_snippets/<id>.html；仅站点 id 对应文件存在时注入，
-    # 缺失则完全跳过，不影响其余条目。片段由维护者手写，构建时不转义直接嵌入。
-    if kind == "station" and meta["id"] != "12392":
-        snippet = ROOT / "tools" / "infobox_snippets" / (str(meta["id"]) + ".html")
-        if snippet.is_file():
-            infobox += snippet.read_text(encoding="utf-8")
-    infobox += "</tbody></table>"
+        infobox = organization_infobox.render(title, meta)
+    elif kind == "article":
+        infobox = article_infobox.render(title, meta)
+    else:  # disambiguation 不配信息框
+        infobox = ""
     catlinks = ('<div class="catlinks"><span class="catlinks-label">分类：</span>'
                 f'<ul class="catlinks-list"><li class="catlinks-item"><a href="{here}/index.html">{cat}</a></li></ul></div>')
     rel = ("<h2>相关条目</h2><ul>" + "".join(
         f'<li><a href="{escape(targets[t])}">{escape(t)}</a></li>' for t in related if t in targets) + "</ul>") if related else ""
     # 可选：车站正文按 id 注入片段（如「接入线路」示意），插到「历史」一节之前。
     article_inner = body_html(body, targets)
+    if kind == "disambiguation":
+        # 消歧义页不配信息框，只发布正文清单、页脚提示与分类。
+        return (
+            '<div class="mw-title-row">'
+            f'<h1 class="firstHeading" id="firstHeading">{escape(title)}</h1>'
+            '</div>'
+            '<article id="article-top">' + article_inner + DAB_FOOTER + '</article>'
+            + catlinks,
+            "")
     if kind == "station":
         snippet = ROOT / "tools" / "article_snippets" / (str(meta["id"]) + ".html")
         if snippet.is_file():
@@ -686,13 +517,28 @@ def main():
         sources.append((title, rel, meta, strip_private(body)))
         mtimes[title] = path.stat().st_mtime
 
+    # 消歧义页：一条词面对应一页，文件名即词面；「_」开头的模板文件不发布。
+    for path in sorted(DISAMBIGUATIONS.glob("*.md")):
+        if path.name.startswith("_"):
+            continue
+        meta, body = parse(path)
+        if meta.get("type") != "disambiguation":
+            continue
+        title = meta.get("name") or next(
+            (l[2:].strip() for l in body.splitlines() if l.startswith("# ")), path.stem)
+        meta = dict(meta, type="disambiguation", id=path.stem, name=title)
+        rel = Path("disambiguations") / path.stem / "index.html"
+        md_paths[f"disambiguations/{path.stem}"] = str(rel).replace(os.sep, "/")
+        sources.append((title, rel, meta, strip_private(body)))
+        mtimes[title] = path.stat().st_mtime
+
     counts = (sum(1 for _, _, m, _ in sources if m["type"] == "station"),
               sum(1 for _, _, m, _ in sources if m["type"] == "line"),
               sum(1 for _, _, m, _ in sources if m["type"] == "article"),
               sum(1 for _, _, m, _ in sources if m["type"] == "organization"))
     targets = {t: os.path.relpath(str(OUT / r), str(OUT)).replace(os.sep, "/") for t, r, _, _ in sources}
     targets.update({m["id"]: targets[t] for t, _, m, _ in sources
-                    if m["type"] in ("article", "organization")})
+                    if m["type"] in ("article", "organization", "disambiguation")})
     targets.update(md_paths)
 
     article_names = {m["id"]: t for t, _, m, _ in sources if m["type"] == "article"}
@@ -710,7 +556,9 @@ def main():
                 local_targets[key] = local(key)
         local_targets.update({t: local(t) for t in links if t in targets})
         inner, infobox = page_inner(title, meta, body, here, local_targets, links)
-        target.write_text(shell(title, here, inner, counts, body, infobox=infobox), encoding="utf-8", newline="\n")
+        page_kind = "disambiguation" if meta["type"] == "disambiguation" else "article"
+        target.write_text(shell(title, here, inner, counts, body,
+                                page_kind=page_kind, infobox=infobox), encoding="utf-8", newline="\n")
 
     index_md = ARTICLES / "index.md"
     if index_md.exists():
@@ -723,7 +571,8 @@ def main():
     tagline = next((l.strip() for l in index_body.splitlines()[1:] if l.strip()), "")
 
     # 首页只放标题和搜索框：全部条目内嵌为搜索索引，输入时给建议，回车才出结果列表
-    labels = {"station": "车站", "line": "线路", "article": "考据文章", "organization": "组织"}
+    labels = {"station": "车站", "line": "线路", "article": "考据文章",
+              "organization": "组织", "disambiguation": "消歧义"}
     rows = sorted(((t, targets[t], labels[m["type"]]) for t, _, m, _ in sources), key=lambda r: r[0])
     search_data = "[\n" + ",\n".join(
         "[" + ",".join(json.dumps(x, ensure_ascii=False) for x in r) + "]" for r in rows) + "\n]"

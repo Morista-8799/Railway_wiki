@@ -1,0 +1,121 @@
+"""线路信息框。
+
+【字段来源】notes/lines/<id//1000>/<id>.md 的 frontmatter。
+
+分四栏：基本信息（设计速度、运营速度、技术等级、正线数目、电气化、建成年份、运营状态）、
+技术数据（正线间距、最大坡度、限制坡度、最小曲线半径、到发线有效长、牵引定数、牵引质量）、
+信号数据（闭塞方式、信号系统）、其他信息（线路长度、车站数目）。
+
+【取值约定】
+- 缺省不显示：字段缺失、空串或 NULL 的行整行不输出，不写「未查到」、不推算。
+- 运营速度只在正文写明且与设计速度不同时写入 frontmatter；与设计速度相同的条目不填，免出重复行。
+- 建成年份只显示单一数字年份；多段建成的条目（build_year 记 aggregate）不显示。
+- 设计速度 MULTI = 分段异速，显示「多速度（分段）」；正线数目 1／2／multi → 单线／双线／多线。
+- 电气化 1／0 → 是／否。
+- 线路长度取 km（工务里程），单位千米；计价里程 km_price 不进信息框，避免与工务里程混同。
+- 新增字段一律存自由文本，单位写进值里（如「4.4 米」「6‰」「CTCS-2」），信息框原样输出。
+"""
+from html import escape
+import re
+
+from . import present, render as render_table
+
+_TRACKS = {"1": "单线", "2": "双线", "multi": "多线"}
+_STATUS = {"operating": "运营中", "building": "在建"}
+
+
+def _speed(val):
+    """设计速度：数字补单位，MULTI 记作多速度。"""
+    if val is None:
+        return None
+    if val.upper() == "MULTI":
+        return "多速度（分段）"
+    if re.fullmatch(r"\d+(\.\d+)?", val):
+        return f"{val} 千米/小时"
+    return val
+
+
+def _tracks(val):
+    return _TRACKS.get(val.lower(), f"{val} 线") if val else None
+
+
+def _electrified(val):
+    return {"1": "是", "0": "否"}.get(val)
+
+
+def _year(val):
+    return val if val and re.fullmatch(r"\d{4}", val) else None
+
+
+def _status(val):
+    return _STATUS.get(val)
+
+
+def _length(val):
+    if not val:
+        return None
+    return f"{val} 千米" if re.fullmatch(r"\d+(\.\d+)?", val) else val
+
+
+def render(title, meta):
+    get = lambda key: present(meta, key)
+    groups = []
+
+    basic = []
+    design = _speed(get("design_speed_kmh"))
+    if design:
+        basic.append(("设计速度", escape(design)))
+    oper = get("operating_speed_kmh")
+    if oper:
+        basic.append(("运营速度", escape(oper)))
+    technical = get("technical")
+    if technical:
+        basic.append(("技术等级", escape(technical)))
+    tracks = _tracks(get("main_tracks"))
+    if tracks:
+        basic.append(("正线数目", escape(tracks)))
+    electrified = _electrified(get("electrified"))
+    if electrified:
+        basic.append(("电气化", electrified))
+    year = _year(get("build_year"))
+    if year:
+        basic.append(("建成年份", escape(year)))
+    status = _status(get("status"))
+    if status:
+        basic.append(("运营状态", status))
+    if basic:
+        groups.append(("基本信息", basic))
+
+    tech = []
+    for key, label in (("track_spacing_m", "正线间距"),
+                       ("max_gradient", "最大坡度"),
+                       ("ruling_gradient", "限制坡度"),
+                       ("min_radius_m", "最小曲线半径"),
+                       ("effective_length_m", "到发线有效长"),
+                       ("traction_rating", "牵引定数"),
+                       ("traction_mass", "牵引质量")):
+        val = get(key)
+        if val:
+            tech.append((label, escape(val)))
+    if tech:
+        groups.append(("技术数据", tech))
+
+    signal = []
+    for key, label in (("block_system", "闭塞方式"), ("signal_system", "信号系统")):
+        val = get(key)
+        if val:
+            signal.append((label, escape(val)))
+    if signal:
+        groups.append(("信号数据", signal))
+
+    other = []
+    length = _length(get("km"))
+    if length:
+        other.append(("线路长度", escape(length)))
+    count = get("station_count")
+    if count:
+        other.append(("车站数目", escape(count)))
+    if other:
+        groups.append(("其他信息", other))
+
+    return render_table(title, groups)

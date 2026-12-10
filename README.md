@@ -22,7 +22,7 @@
 
 * `notes/stations/<站名>.md`、`notes/lines/<id//1000>/<id>.md`：8592 条车站／线路笔记（8499 车站、93 线路）。车站笔记已按 H1 标题扁平命名；文件名前缀 `A`=废弃（原 H1 的 `^`）、`B`=在建（原 H1 的 `\*`），笔记内容不变。
 * `notes/organizations/<单位名>.md`：13 个组织机构条目（站段、机务段、车辆段等）。
-* `notes/disambiguations/<词条>.md`：消歧义页（`type: disambiguation`）。一个词面对应一页，页内用相对链接列出同名条目并写明区别；`_模板.md` 是可复制的模板，不会被发布。条目页在 `# 标题` 下加一行提示链回消歧义页。
+* `notes/disambiguations/<词条>.md`：消歧义页（`type: disambiguation`）。一个词面对应一页，页内用相对链接列出同名条目并写明区别；`_模板.md` 是可复制的模板，不会被发布。条目页在 `# 标题` 下写一行 `{{消歧义|提示文字}}`（或 `{{hatnote|提示文字}}`），构建时渲染为维基式消歧义提示栏——左置分叉箭头图标、灰字、链回消歧义页；消歧义页页脚的「这是一个消歧义页……」说明由构建脚本自动生成，不写在 md 里。
 * `notes/articles/\*.md`：9 篇手写考据文章；`notes/articles/index.md` 提供首页标题与简介。
 * 只编辑 `notes/` 下的这些 `.md`。纯文本，git 只存行级 diff，不会产生二进制膨胀。
 * 文件头的 frontmatter（`type`、`id`、`name`、`links` 等）供构建脚本识别；新增条目时参照同目录已有文件。
@@ -118,6 +118,7 @@ macOS / Linux 用 `WIKI\_SKIN=Timeless python3 tools/build\_notes\_site.py`。
 |`skills/`|工作方法：Agent 编辑 md 前必读|见「工作流」第 0 步|
 |`tools/build\_notes\_site.py`|全量构建脚本|输出到 `site/`|
 |`tools/build\_page.py`|增量构建脚本|只重建指定条目，复用 `build\_notes\_site` 的渲染函数|
+|`tools/infobox/`|条目信息框模板：`station.py`／`line.py`／`organization.py`／`article.py` 各自独立，表格骨架在 `__init__.py`|改某一类条目的信息框只动对应文件|
 |`tools/skin/`|`logo.svg` + 皮肤文件夹（默认 `ChinaRailwayWiki`，由 `WIKI\_SKIN` 指定）|构建时复制到 `site/assets/`|
 |`site/`|唯一的静态站，由上面两者生成|进 git，随源码发布，勿手改|
 |`.mem/`|本地 agent 配置|不入库|
