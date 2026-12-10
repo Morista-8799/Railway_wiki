@@ -23,8 +23,9 @@
   未电气化区段不列行，也不写「未电气化」。
   技术数据栏同用「值（区间）」写法：区间折行、去括号、去末尾「段」字；
   值内以「／」分隔的并列项（如「一般 3500 米／困难 2800 米」）逐项折行。
-- 线路长度取 km（线路全长口径，含工务／中心里程表末行），单位千米；
-  计价里程 km_price 不进信息框，避免与全长混同；只有计价里程时不填。
+- 线路长度取工务里程（线路实际里程／中心里程表末行），值自带单位写成「9.33km」，
+  不用中文「千米」；计价里程 km_price 不进信息框，避免与工务里程混同；只有计价里程时不填。
+  旧写法「9.33」自动补 km，「9.33 千米」转成「9.33km」。
 - 新增字段一律存自由文本，单位写进值里（如「4.4 米」「6‰」「CTCS-2」），信息框原样输出。
 """
 from html import escape
@@ -108,7 +109,11 @@ def _status(val):
 def _length(val):
     if not val:
         return None
-    return f"{val} 千米" if re.fullmatch(r"\d+(\.\d+)?", val) else val
+    s = str(val).strip()
+    if re.fullmatch(r"\d+(\.\d+)?", s):
+        return f"{s}km"
+    s = re.sub(r"\s*千米\s*$", "km", s)
+    return re.sub(r"\s+km\s*$", "km", s)
 
 
 def render(title, meta):
