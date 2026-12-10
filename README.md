@@ -22,6 +22,7 @@
 
 * `notes/stations/<站名>.md`、`notes/lines/<id//1000>/<id>.md`：8592 条车站／线路笔记（8499 车站、93 线路）。车站笔记已按 H1 标题扁平命名；文件名前缀 `A`=废弃（原 H1 的 `^`）、`B`=在建（原 H1 的 `\*`），笔记内容不变。
 * `notes/organizations/<单位名>.md`：13 个组织机构条目（站段、机务段、车辆段等）。
+* `notes/disambiguations/<词条>.md`：消歧义页（`type: disambiguation`）。一个词面对应一页，页内用相对链接列出同名条目并写明区别；`_模板.md` 是可复制的模板，不会被发布。条目页在 `# 标题` 下加一行提示链回消歧义页。
 * `notes/articles/\*.md`：9 篇手写考据文章；`notes/articles/index.md` 提供首页标题与简介。
 * 只编辑 `notes/` 下的这些 `.md`。纯文本，git 只存行级 diff，不会产生二进制膨胀。
 * 文件头的 frontmatter（`type`、`id`、`name`、`links` 等）供构建脚本识别；新增条目时参照同目录已有文件。
@@ -39,7 +40,7 @@ macOS / Linux 用 `python3 tools/build\_notes\_site.py`。只用 Python 标准�
 
 1. 读取 `notes/` 下的 stations／lines／organizations 笔记与 `notes/articles/` 的文章；
 2. 把 `tools/skin/<WIKI\_SKIN>/` 里的皮肤文件和 `tools/skin/logo.svg` 复制到 `site/assets/`；
-3. 覆盖式生成 `site/`：`index.html`（首页，搜索索引内嵌）、`random.html`（随机跳转页，从全部条目抽一条）、`recent.html`（最近更改）、`license.html`（版权声明）、`feedback.html`（反馈问题）、`about.html`（关于本站），以及各条目的 `stations/.../<id>.html`、`lines/.../<id>.html`、`organizations/<单位名>/index.html`、`articles/<文件名>/index.html`。
+3. 覆盖式生成 `site/`：`index.html`（首页，搜索索引内嵌）、`random.html`（随机跳转页，从全部条目抽一条）、`recent.html`（最近更改）、`license.html`（版权声明）、`feedback.html`（反馈问题）、`about.html`（关于本站），以及各条目的 `stations/.../<id>.html`、`lines/.../<id>.html`、`organizations/<单位名>/index.html`、`articles/<文件名>/index.html`、`disambiguations/<词条>/index.html`。
 
 `site/` 是生成物，**不要手改**。重建后会出现大量 html diff，属正常。
 
@@ -110,9 +111,10 @@ macOS / Linux 用 `WIKI\_SKIN=Timeless python3 tools/build\_notes\_site.py`。
 |-|-|-|
 |`notes/`|唯一事实源，请从此修改页面。|进 git，日常编辑处|
 |`notes/organizations/`|组织机构条目|进 git，作为站点源|
+|`notes/disambiguations/`|消歧义页：同名车站／条目的分流入口，含 `_模板.md`|进 git，作为站点源|
 |`notes/articles/`|9 篇考据文章 + 首页 `index.md`|进 git，作为站点源|
 |`notes/history/`|铁路史考据报告：异说、考据过程、待考只存这里|2026-12-04 从核心仓库的 `history/` 搬来|
-|`sources/`|用于考据的原始资料：`chronical/`里面是方志，包括铁路系统的方志和地方志有关铁路部分的条目、`thesis/`是学术论文，学术论文中可能提到车站、线路、运用的相关内容、`standard/`是标准|不参与站点构建|
+|`sources/`|用于考据的原始资料：`chronical/`里面是方志，包括铁路系统的方志和地方志有关铁路部分的条目、`thesis/`是学术论文，学术论文中可能提到车站、线路、运用的相关内容、`standard/`是标准|不参与站点构建。`chronical/` 与 `thesis/` 均自万方下载，出处不必逐条记录；文件清单见根目录 `sources.manifest.tsv`|
 |`skills/`|工作方法：Agent 编辑 md 前必读|见「工作流」第 0 步|
 |`tools/build\_notes\_site.py`|全量构建脚本|输出到 `site/`|
 |`tools/build\_page.py`|增量构建脚本|只重建指定条目，复用 `build\_notes\_site` 的渲染函数|
