@@ -1,8 +1,8 @@
 """线路信息框。
 
-【字段来源】notes/lines/<id//1000>/<id>.md 的 frontmatter。
+【字段来源】notes/lines/<线路中文名>.md 的 frontmatter。
 
-分四栏：基本信息（设计速度、运营速度、技术等级、正线数目、电气化、建成年份、运营状态）、
+分四栏：基本信息（线路编号、设计速度、运营速度、技术等级、正线数目、电气化、建成年份、运营状态）、
 技术数据（正线间距、最大坡度、限制坡度、最小曲线半径、到发线有效长、牵引定数、牵引质量）、
 信号数据（闭塞方式、信号系统）、其他信息（线路长度、车站数目）。
 
@@ -116,6 +116,9 @@ def render(title, meta):
     groups = []
 
     basic = []
+    code = get("code")
+    if code:
+        basic.append(("线路编号", escape(code)))
     design = _lines(_speed, get("design_speed_kmh"))
     if design:
         basic.append(("设计速度", design))
