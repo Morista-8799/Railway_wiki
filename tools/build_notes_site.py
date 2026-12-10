@@ -263,8 +263,10 @@ def shell(title, here, inner, counts, source, page_kind="article", infobox=""):
     if 'id="接入线路"' in inner and "接入线路" not in headings:
         headings.insert(0, "接入线路")
     if not headings:
-        # 消歧义页通常只有条目清单，没有二级标题；目录只留「概述」。
-        headings = [] if page_kind == "disambiguation" else ["车站", "线路", "考据文章"]
+        # 没有可发布的二级标题（正文只有条目清单，或整节都在 SKIP_SECTIONS 里）：
+        # 目录只留「概述」。不再兜底列站点板块——那些锚点在页内不存在，
+        # 且「考据文章」自 2026-12-10 起已不发布。
+        headings = []
     # 目录第一行固定为「概述」，指向页首标题；源里的一级标题不再入目录
     toc_items = '<li><a href="#firstHeading">概述</a></li>' + "".join(
         f'<li><a href="#{escape(h)}">{escape(h)}</a></li>' for h in headings)
@@ -578,6 +580,14 @@ def main():
     search_data = "[\n" + ",\n".join(
         "[" + ",".join(json.dumps(x, ensure_ascii=False) for x in r) + "]" for r in rows) + "\n]"
 
+    # 考据文章已迁出 notes/articles（2026-12-10 起不发布）：没有文章时不显示
+    # 相关统计、入口与搜索提示，条目数一律取自本次扫描结果。
+    has_articles = counts[2] > 0
+    stats = (f'<b>{counts[0]}</b> 座车站 · <b>{counts[1]}</b> 条线路 · '
+             + (f'<b>{counts[2]}</b> 篇考据文章 · ' if has_articles else '')
+             + f'<b>{counts[3]}</b> 个组织')
+    article_nav = ('<a href="index.html?cat=article">考据文章</a>' if has_articles else '')
+    search_hint = '搜索车站、线路或考据文章' if has_articles else '搜索车站或线路'
     inner = (
         '<section class="home-hero">'
         '<div class="home-mark"><img src="assets/logo.svg" alt="" width="72" height="72"></div>'
@@ -585,16 +595,15 @@ def main():
         f'<p class="home-tagline">{escape(tagline)}</p>'
         '<div class="home-search-wrap"><div class="home-search">'
         '<input type="search" id="homeSearch" class="home-search-input" '
-        'placeholder="搜索车站、线路或考据文章" autocomplete="off" '
+        f'placeholder="{search_hint}" autocomplete="off" '
         'oninput="homeOnInput(event)" onkeydown="homeOnKey(event)">'
         '<button type="button" class="home-search-btn" onclick="homeSubmit()">搜索</button>'
         '</div><div id="homeSuggestions" class="home-suggestions"></div></div>'
-        '<p class="home-stats">现有 '
-        f'<b>{counts[0]}</b> 座车站 · <b>{counts[1]}</b> 条线路 · <b>{counts[2]}</b> 篇考据文章 · <b>{counts[3]}</b> 个组织</p>'
+        '<p class="home-stats">现有 ' + stats + '</p>'
         '<nav class="home-quick">'
         '<a href="index.html?cat=station">浏览车站</a>'
         '<a href="index.html?cat=line">浏览线路</a>'
-        '<a href="index.html?cat=article">考据文章</a>'
+        + article_nav +
         '<a href="index.html?cat=organization">组织</a>'
         '<a href="#" onclick="return homeRandom()">随机条目</a>'
         '<a href="recent.html">最近更改</a>'
@@ -816,7 +825,8 @@ var RANDOM_DATA=__HOME_DATA__;
         '目标是提供准确、可核查、便于检索的铁路资料。</p>'
         '<h2 id="内容范围">内容范围</h2>'
         f'<p>目前收录 <b>{counts[0]}</b> 座车站、<b>{counts[1]}</b> 条线路、'
-        f'<b>{counts[3]}</b> 个组织机构和 <b>{counts[2]}</b> 篇考据文章。'
+        f'<b>{counts[3]}</b> 个组织机构'
+        + (f'和 <b>{counts[2]}</b> 篇考据文章' if counts[2] else '') + '。'
         '可从<a href="index.html">首页</a>搜索或按类别浏览，'
         '也可用<a href="random.html">随机条目</a>随意翻阅。</p>'
         '<h2 id="内容从哪里来">内容从哪里来</h2>'

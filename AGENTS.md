@@ -22,9 +22,9 @@
 | `notes/stations/<站名>.md` | 车站笔记，按 H1 标题扁平命名；前缀 `A`=废弃、`B`=在建 |
 | `notes/lines/<id//1000>/<id>.md` | 线路笔记，按 id 分目录 |
 | `notes/organizations/` | 组织机构条目 |
-| `notes/articles/` | 手写考据文章，`index.md` 提供首页标题与简介 |
+| `notes/articles/` | 仅 `index.md`（首页标题与简介）发布；其余文件不放这里 |
 | `notes/disambiguations/` | 消歧义页；`_模板.md` 不发布 |
-| `notes/history/` | 考据与异说，不进正文 |
+| `notes/history/` | 考据与异说，不进正文；构建时跳过，不发布 |
 | `site/` | 生成物，不要手改 |
 | `tools/skin/` | 皮肤源文件，构建时复制到 `site/assets/` |
 | `tools/infobox/` | 条目信息框模板，按条目类型分文件；改某一类的字段只动对应模板 |
