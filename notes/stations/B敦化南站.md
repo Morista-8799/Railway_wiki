@@ -2,6 +2,7 @@
 type: station
 id: 88150
 name: *敦化南
+tmis: 64094
 telecode: *DEL
 pinyin_abbr: 
 station_grade: NULL

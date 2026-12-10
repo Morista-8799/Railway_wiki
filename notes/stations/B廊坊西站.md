@@ -2,6 +2,7 @@
 type: station
 id: 88134
 name: *廊坊西
+tmis: 21166
 telecode: *LFI
 pinyin_abbr: lfx
 station_grade: 三等

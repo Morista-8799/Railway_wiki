@@ -55,6 +55,8 @@ EXTRA_CSS = """
 .ij-section .ibadj-here .nm{font-size:16px;}
 .ij-section .ibadj-dir{font-size:12px;}
 .ij-section .placeholder{visibility:hidden;}
+/* 正文引用标记 [n]：源文件保留，渲染时隐藏，不出现在读者看到的页面里 */
+.cite-marker{display:none;}
 """
 
 # 不发布到 HTML 的二级章节：内部考据临时区与参考文献列表。
@@ -197,7 +199,8 @@ def inline(text, targets):
 
     text = re.sub(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", wiki_link, text)
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", md_link, text)
-    # [n] 引用标记保留为纯文本，不再生成指向外部链接的上标。
+    # [n] 引用标记：源码保留，构建时包成隐藏元素，读者看不到（不是删除）。
+    text = re.sub(r"\[(\d+)\]", r'<span class="cite-marker">[\1]</span>', text)
     return text
 
 
