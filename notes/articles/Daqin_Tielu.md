@@ -1,6 +1,6 @@
 ---
 type: schema:Article
-schema:articleSection: "线路考据"
+schema:articleSection: "线路"
 ---
 
 # 大秦铁路
