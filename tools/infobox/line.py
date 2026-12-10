@@ -21,6 +21,8 @@
 - 正线数目 1／2／multi → 单线／双线／多线；分段写法沿用「双线（林场-南通）」原样输出。
 - 电气化 1／0 → 是／否；全线电气化写「全线」；分段时只列已电气化区段（「电气化（林场-南通）」），
   未电气化区段不列行，也不写「未电气化」。
+  技术数据栏同用「值（区间）」写法：区间折行、去括号、去末尾「段」字；
+  值内以「／」分隔的并列项（如「一般 3500 米／困难 2800 米」）逐项折行。
 - 线路长度取 km（工务里程），单位千米；计价里程 km_price 不进信息框，避免与工务里程混同。
 - 新增字段一律存自由文本，单位写进值里（如「4.4 米」「6‰」「CTCS-2」），信息框原样输出。
 """
@@ -64,6 +66,17 @@ def _lines(fn, val):
         else:
             out.append(escape(text))
     return out or None
+
+
+def _tech_rows(val):
+    """技术数据的一格：逐段返回行 HTML；段内「／」与「（区间）」折行，区间去括号、去「段」。"""
+    rows = []
+    for part in _parts(val):
+        match = _SEG_RE.match(part)
+        lines = [match.group(1), re.sub(r"段$", "", match.group(2)[1:-1])] if match else [part]
+        cells = [x.strip() for line in lines for x in line.split("／") if x.strip()]
+        rows.append("<br>".join(escape(x) for x in cells))
+    return rows or None
 
 
 def _speed(val):
@@ -134,17 +147,17 @@ def render(title, meta):
                        ("effective_length_m", "到发线有效长"),
                        ("traction_rating", "牵引定数"),
                        ("traction_mass", "牵引质量")):
-        val = get(key)
-        if val:
-            tech.append((label, escape(val)))
+        rows = _tech_rows(get(key))
+        if rows:
+            tech.append((label, rows))
     if tech:
         groups.append(("技术数据", tech))
 
     signal = []
     for key, label in (("block_system", "闭塞方式"), ("signal_system", "信号系统")):
-        val = get(key)
-        if val:
-            signal.append((label, escape(val)))
+        rows = _tech_rows(get(key))
+        if rows:
+            signal.append((label, rows))
     if signal:
         groups.append(("信号数据", signal))
 
