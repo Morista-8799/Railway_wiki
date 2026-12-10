@@ -11,8 +11,11 @@
 表格骨架——标题行、图片位、分栏标题、项目／值行——统一由本模块的 render() 拼装，
 保证三类信息框的 HTML 结构与 CSS 类名一致。
 
-groups 的形态：[(栏标题 或 None, [(项目, 值 HTML), ...]), ...]；
-值里可用 <br> 分隔多行，渲染为同一项目的多行单元格。
+groups 的形态：[(栏标题 或 None, [(项目, 值 HTML), ...]), ...]。
+「值」有两种写法：
+  - 字符串：按 <br> 拆成多行，每行占一个 <tr>，项目名用 rowspan 合并（旧写法，兼容）；
+  - 序列：每个元素占一个 <tr>，元素内部的 <br> 是格内换行，不拆行。
+后一种用于「值」本身要折行的场合（如「200km/h<br>（林场-南通）」）。
 """
 from html import escape
 
@@ -46,14 +49,17 @@ def render(title, groups, extra=""):
         if section:
             out.append(f'<tr><th colspan="2" class="infobox-section">{escape(section)}</th></tr>')
         for key, value in rows:
-            parts = value.split("<br>")
+            if isinstance(value, (list, tuple)):
+                parts = list(value)
+            else:
+                parts = value.split("<br>")
             if len(parts) > 1:
                 out.append(f'<tr><th rowspan="{len(parts)}" class="infobox-key">{escape(key)}</th>'
                            f'<td>{parts[0]}</td></tr>')
                 for part in parts[1:]:
                     out.append(f'<tr><td>{part}</td></tr>')
             else:
-                out.append(f'<tr><th class="infobox-key">{escape(key)}</th><td>{value}</td></tr>')
+                out.append(f'<tr><th class="infobox-key">{escape(key)}</th><td>{parts[0]}</td></tr>')
     if extra:
         out.append(extra)
     out.append("</tbody></table>")

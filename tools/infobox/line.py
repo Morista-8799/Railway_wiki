@@ -8,10 +8,12 @@
 
 【取值约定】
 - 缺省不显示：字段缺失、空串或 NULL 的行整行不输出，不写「未查到」、不推算。
-- 分段口径：设计速度、正线数目、电气化（及技术等级）字段支持多行，行分隔符为 `<br>`，
-  每行写「值（起点-终点）」，值在前、区间写在全角括号内，按线路里程顺序自上而下排列；
+- 分段口径：设计速度、正线数目、电气化（及技术等级）字段支持多段，段分隔符为 `<br>`，
+  每段写「值（起点-终点）」，值在前、区间写在全角括号内，按线路里程顺序自上而下排列；
   各段值相同时只写一行总值（如「全线」「双线」），不写区间。
-  渲染为同一项目名下的多行单元格（rowspan），不合并、不折算。
+  每段渲染为一条表格行、项目名 rowspan 合并；段内区间前自动折行（格内），
+  即「200km/h（林场-南通）」渲染为「200km/h⏎（林场-南通）」，避免单行过长。
+  也可直接写 `200km/h<br>（林场-南通）`，折行片段会被并入上一段，渲染结果相同。不合并、不折算。
 - 运营速度只在正文写明且与设计速度不同时写入 frontmatter；与设计速度相同的条目不填，免出重复行。
 - 建成年份只显示单一数字年份；多段建成的条目（build_year 记 aggregate）不显示。
 - 设计速度 纯数字 → 补单位 km/h；MULTI = 分段异速（旧写法，显示「多速度（分段）」）。
@@ -30,18 +32,37 @@ _TRACKS = {"1": "单线", "2": "双线", "multi": "多线"}
 _STATUS = {"operating": "运营中", "building": "在建"}
 
 
+_SEG_RE = re.compile(r"^(.*?)(（[^（）]+）)$")
+
+
 def _parts(val):
-    """把 frontmatter 值按 `<br>` 切成非空行；无值返回空表。"""
+    """把 frontmatter 值切成段：`<br>` 分段；以「（」开头的片段并入上一段（段内折行写法）。"""
     if val is None:
         return []
-    return [p.strip() for p in str(val).split("<br>") if p.strip()]
+    merged = []
+    for part in (x.strip() for x in str(val).split("<br>")):
+        if not part:
+            continue
+        if part.startswith("（") and merged:
+            merged[-1] += part
+        else:
+            merged.append(part)
+    return merged
 
 
 def _lines(fn, val):
-    """逐行套用 fn，转义后以 <br> 连接；全空时返回 None。"""
-    lines = [fn(p) for p in _parts(val)]
-    lines = [x for x in lines if x]
-    return "<br>".join(escape(x) for x in lines) if lines else None
+    """逐段套用 fn，转义并返回各行单元格 HTML；区间「（…）」前折行。全空返回 None。"""
+    out = []
+    for part in _parts(val):
+        text = fn(part)
+        if not text:
+            continue
+        match = _SEG_RE.match(text)
+        if match:
+            out.append(f"{escape(match.group(1))}<br>{escape(match.group(2))}")
+        else:
+            out.append(escape(text))
+    return out or None
 
 
 def _speed(val):
