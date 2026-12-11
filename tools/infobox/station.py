@@ -1,7 +1,8 @@
 """车站信息框：基本信息 / 信息代码 / 其他信息。
 
 【字段来源】notes/stations/<站名>.md 的 frontmatter：address、station_type、station_grade、
-build_year、status、telecode、pinyin_abbr、tmis、lat、lng。邮编不在 frontmatter 里，
+build_year、open_year、close_year、status、telecode、pinyin_abbr、tmis、lat、lng。
+open_year 存在时「始建年份」行改作「开业」，close_year 另起「关停」行。邮编不在 frontmatter 里，
 按正文「邮政编码：」字样现取，仅在正文写明时显示。
 
 【行政区划】把详细地址归纳为「省 + 市/县/区(+镇)」的规则来自
@@ -132,6 +133,11 @@ def admin_division(address):
     return city_prefix()
 
 
+def _year(value):
+    """四位数年份补「年」；其余原样返回（如「1903年」「约1903」）。"""
+    return value + "年" if re.fullmatch(r"\d{4}", value) else value
+
+
 def _postcode(body):
     """正文「邮政编码：123456」；未写明则返回 None。"""
     m = re.search(r"邮政编码[：:]\s*(\d{6})", body)
@@ -159,10 +165,21 @@ def render(title, meta, body):
     grade = present(meta, "station_grade")
     if grade:
         basic.append(("等级", escape(grade + "站")))
-    for key, label in (("build_year", "始建年份"), ("status", "运营状态")):
-        val = present(meta, key)
-        if val:
-            basic.append((label, escape(val)))
+    # 始建与开业是两件事：frontmatter 只记 build_year 时显示「始建年份」；
+    # 另记 open_year 时该行改作「开业」，close_year 另起「关停」一行。
+    opened = present(meta, "open_year")
+    if opened:
+        basic.append(("开业", escape(_year(opened))))
+    else:
+        built = present(meta, "build_year")
+        if built:
+            basic.append(("始建年份", escape(built)))
+    closed = present(meta, "close_year")
+    if closed:
+        basic.append(("关停", escape(_year(closed))))
+    status = present(meta, "status")
+    if status:
+        basic.append(("运营状态", escape(status)))
     if basic:
         groups.append(("基本信息", basic))
 
