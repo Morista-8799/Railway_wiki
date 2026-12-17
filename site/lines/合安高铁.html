@@ -27,33 +27,45 @@
 .ij-section .ibadj-dir{font-size:12px;}
 .ij-section .placeholder{visibility:hidden;}
 /* 站场示意图：正文 {{站场示意}} 处注入 tools/article_snippets/<id>.yard.html */
-.yard-table{width:600px;max-width:none;border-collapse:collapse;font-size:13px;margin:10px auto 16px}
-.yard-table td{border-bottom:1px solid var(--wp-border);padding:5px 8px;vertical-align:middle;text-align:center}
-.yard-dir td{color:var(--wp-muted);font-size:13px;padding:7px 8px}
+.yard-wrap{width:600px;margin:10px auto 16px;border:0.5px solid #000;padding:10px}
+.yard-table{width:100%;max-width:none;border-collapse:collapse;font-size:14px;margin:0}
+.yard-table td{border:0;padding:9px 8px;vertical-align:middle;text-align:center}
+.yard-dir td{color:var(--wp-muted);font-size:14px;padding:7px 8px}
+.yard-house td{text-align:center}
+.yard-house td{position:relative}
+.yard-corner{position:absolute;left:8px;top:6px;font-size:13px;color:var(--wp-muted)}
+.yard-house strong{font-size:20px;color:var(--wp-text)}
+.yard-house-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.yard-area{font-size:15px;color:var(--wp-text)}
 .yard-no{width:88px;color:var(--wp-muted);white-space:nowrap}
+.yard-num{display:inline-block;width:1.2em;text-align:center}
 .yard-use{color:var(--wp-text)}
 .yard-platrow td{padding:6px 8px;vertical-align:middle;border:0}
-.yard-platbox{border:2px solid var(--wp-text);height:34px;display:flex;align-items:center;justify-content:center;font-size:13px}
-.yard-table td:nth-child(3){border-left:1px solid var(--wp-border)}
-.yard-table .yard-platrow td:nth-child(3){border-left:0}
+.yard-platbox{border:2px solid var(--wp-text);height:34px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.yard-table td:first-child{text-align:right}
+.yard-table td:last-child{text-align:left}
+.yard-table tr.yard-house td{text-align:center}
+.yard-table tr:not(.yard-platrow) td{border-bottom:1px solid var(--wp-border)}
+.yard-table tr:nth-child(2) td{border-top:1px solid var(--wp-border)}
+.yard-table .yard-dir td{border:1px solid var(--wp-border)}
 .yard-inset{border-bottom:0}
-</style></head><body class="wiki-page layout-wikipedia" data-page-kind="article" data-has-infobox="true"><div class="mw-layout"><aside id="mw-navigation" class="mw-toc-sidebar"><a class="mw-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="80" height="80"><span class="mw-brand-text"><strong>中国铁路百科</strong></span></a><div class="portal mw-side-nav"><h3>浏览</h3><ul><li><a href="../index.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>首页</a></li><li><a href="../random.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"/></svg>随机条目</a></li><li><a href="../recent.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3 9"/><path d="M3 3v6h6"/><path d="M12 7.5V12l3 2"/></svg>最近更改</a></li></ul></div><div class="portal mw-side-nav"><h3>板块</h3><ul><li><a href="../index.html?cat=station"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 12h.01"/><path d="M18 16h.01"/><path d="M22 7a1 1 0 0 0-1-1h-2a2 2 0 0 1-1.143-.359L13.143 2.36a2 2 0 0 0-2.286-.001L6.143 5.64A2 2 0 0 1 5 6H3a1 1 0 0 0-1 1v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"/><path d="M6 12h.01"/><path d="M6 16h.01"/><circle cx="12" cy="10" r="2"/></svg>车站</a></li><li><a href="../index.html?cat=line"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg>线路</a></li><li><a href="../index.html?cat=organization"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg>组织</a></li></ul></div><div class="portal mw-side-nav"><h3>工具</h3><ul><li><a href="../feedback.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M12 15h.01"/><path d="M12 7v4"/></svg>反馈问题</a></li><li><a href="../about.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>关于本站</a></li><li><a href="../license.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5"/></svg>版权声明</a></li></ul></div></aside><main id="content" class="mw-body" role="main"><div class="page-shell layout-wikipedia"><div id="view-read-content" class="wiki-view-pane"><div class="mw-title-row"><h1 class="firstHeading" id="firstHeading">合安高铁</h1></div><article id="article-top"><p>合安高铁，即合安高速铁路，又称合安客运专线，是京港高速铁路合肥至安庆段，属「八纵八横」高速铁路网主通道之一的京港（台）通道。线路北端在合肥枢纽接入商合杭、合宁、合福、合蚌、合武高铁，南端在安庆连接宁安高铁与安九高铁。</p>
+</style></head><body class="wiki-page layout-wikipedia" data-page-kind="article" data-has-infobox="true"><div class="mw-layout"><aside id="mw-navigation" class="mw-toc-sidebar"><a class="mw-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="80" height="80"><span class="mw-brand-text"><strong>中国铁路百科</strong></span></a><div class="portal mw-side-nav"><h3>浏览</h3><ul><li><a href="../index.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>首页</a></li><li><a href="../random.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"/></svg>随机条目</a></li><li><a href="../recent.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3 9"/><path d="M3 3v6h6"/><path d="M12 7.5V12l3 2"/></svg>最近更改</a></li></ul></div><div class="portal mw-side-nav"><h3>板块</h3><ul><li><a href="../index.html?cat=station"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 12h.01"/><path d="M18 16h.01"/><path d="M22 7a1 1 0 0 0-1-1h-2a2 2 0 0 1-1.143-.359L13.143 2.36a2 2 0 0 0-2.286-.001L6.143 5.64A2 2 0 0 1 5 6H3a1 1 0 0 0-1 1v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"/><path d="M6 12h.01"/><path d="M6 16h.01"/><circle cx="12" cy="10" r="2"/></svg>车站</a></li><li><a href="../index.html?cat=line"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg>线路</a></li><li><a href="../index.html?cat=organization"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg>组织</a></li></ul></div><div class="portal mw-side-nav"><h3>工具</h3><ul><li><a href="../feedback.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M12 15h.01"/><path d="M12 7v4"/></svg>反馈问题</a></li><li><a href="../about.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>关于本站</a></li><li><a href="../license.html"><svg class="mw-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5"/></svg>版权声明</a></li></ul></div></aside><main id="content" class="mw-body" role="main"><div class="page-shell layout-wikipedia"><div id="view-read-content" class="wiki-view-pane"><div class="mw-title-row"><h1 class="firstHeading" id="firstHeading">合安高铁</h1></div><article id="article-top"><p>合安高铁，即合安高速铁路，又称合安客运专线，是京港高速铁路合肥至安庆段，属「八纵八横」高速铁路网主通道之一的京港（台）通道。线路北端在合肥枢纽衔接<a href="商合高铁.html">商合高铁</a>、合宁高铁、<a href="合福高速线.html">合福高速线</a>、<a href="合蚌高速线.html">合蚌高速线</a>及合武高铁，南端在安庆连接<a href="宁安城际.html">宁安城际</a>与<a href="安九高铁.html">安九高铁</a>。</p>
 <p>线路正线全长 162.58 千米，设计速度 350 千米/小时，2016 年 11 月 12 日开工，2020 年 12 月 22 日开通运营，为安徽省首个控股建设的高铁项目。</p>
 <p>2020 年开通时以合肥南站为北端始发，经肥西联络线接入正线；南端经双岭、安庆联络线接入安庆站，合肥西站引入工程尚未完成。</p>
 <h2 id="线路走向">线路走向</h2>
-<p>线路自合肥西站引出，终至安庆西站；运营径路自合肥南站经肥西联络线（9.4 千米）接入正线，依次经肥西、舒城东、庐江西、桐城东、桐城南，再经双岭联络线、安庆联络线接入安庆站。</p>
+<p>正线自<a href="../stations/合肥西站.html">合肥西站</a>引出，终至<a href="../stations/安庆西站.html">安庆西站</a>。开通初期的列车自<a href="../stations/合肥南站.html">合肥南站</a>经肥西联络线（9.4 千米）接入正线，依次经肥西、舒城东、庐江西、桐城东、桐城南，再经双岭联络线、安庆联络线接入<a href="../stations/安庆站.html">安庆站</a>。</p>
 <p>枢纽相关工程含宁西货车外绕线（雷麻店至双墩集 51.4 千米）、合九货车外绕线（丰乐至南岗 32.8 千米）与合肥动车运用所及走行线 9.508 千米。</p>
 <h2 id="车站序列">车站序列</h2>
-<p>开通运营径路设 7 座车站，自北向南依次为：</p>
+<p>合肥西至安庆西之间设 5 座沿线车站。2020 年开通时，列车经联络线始发、终到合肥南和安庆两站，沿途共 7 站。</p>
 <table class="wikitable"><tr><td>站序</td><td>站名</td><td>规模</td><td>业务</td></tr>
-<tr><td>1</td><td>合肥南站</td><td>—</td><td>客运，开通初期始发站</td></tr>
-<tr><td>2</td><td>肥西站</td><td>4 台 9 线，本线 2 台 6 线</td><td>客运</td></tr>
-<tr><td>3</td><td>舒城东站</td><td>2 台 4 线</td><td>客运</td></tr>
-<tr><td>4</td><td>庐江西站</td><td>2 台 6 线</td><td>客运</td></tr>
-<tr><td>5</td><td>桐城东站</td><td>—</td><td>客运</td></tr>
-<tr><td>6</td><td>桐城南站</td><td>—</td><td>客运</td></tr>
-<tr><td>7</td><td>安庆站</td><td>—</td><td>客运，开通终到站</td></tr>
-</table><p>合肥西站为本线的工程起点，8 台 18 线（本线 3 台 9 线），引入工程计划 2026 年 4 月 30 日具备开通条件，尚未投入运营；竹溪站为既有站改建，本线不办理客运。</p>
+<tr><td>1</td><td><a href="../stations/合肥南站.html">合肥南站</a></td><td>—</td><td>客运，开通初期始发站</td></tr>
+<tr><td>2</td><td><a href="../stations/肥西站.html">肥西站</a></td><td>4 台 9 线，本线 2 台 6 线</td><td>客运</td></tr>
+<tr><td>3</td><td><a href="../stations/舒城东站.html">舒城东站</a></td><td>2 台 4 线</td><td>客运</td></tr>
+<tr><td>4</td><td><a href="../stations/庐江西站.html">庐江西站</a></td><td>2 台 6 线</td><td>客运</td></tr>
+<tr><td>5</td><td><a href="../stations/桐城东站.html">桐城东站</a></td><td>2 台 4 线</td><td>客运</td></tr>
+<tr><td>6</td><td><a href="../stations/桐城南站.html">桐城南站</a></td><td>2 台 4 线</td><td>客运</td></tr>
+<tr><td>7</td><td><a href="../stations/安庆站.html">安庆站</a></td><td>—</td><td>客运，开通终到站</td></tr>
+</table><p><a href="../stations/合肥西站.html">合肥西站</a>为本线工程起点，设计规模 8 台 18 线，其中本线 3 台 9 线。<a href="../stations/竹溪站.html">竹溪站</a>为既有站改建，本线不办理客运。2025 年 12 月 30 日，合肥西站随<a href="合新高铁.html">合新高铁</a>合肥至泗县段开通投入使用。</p>
 <h2 id="技术标准">技术标准</h2>
 <p>线路为双线高速铁路，设计速度 350 千米/小时，开通初期运营速度 300 千米/小时；线间距 5 米，最小曲线半径一般 7000 米、困难 5500 米，最大坡度 20‰，到发线有效长度 650 米，最小行车间隔 3 分钟，采用 60 千克/米重轨、1435 毫米标准轨距。</p>
 <p>分段设计速度为：正线 350 千米/小时，双岭联络线 160 千米/小时，安庆联络线 200 千米/小时。</p>
@@ -67,7 +79,7 @@
 <li>2016 年 11 月 12 日，全线开工。</li>
 <li>2020 年 3 月 26 日，全线铺轨完成。</li>
 <li>2020 年 9 月 10 日，启动联调联试。</li>
-<li>2020 年 11 月 20 日，全线车站命名执行，既有合肥西站更名蜀山东站、既有安庆西站更名怀宁站。</li>
+<li>2020 年 11 月 20 日，全线车站命名执行，既有合肥西站更名<a href="../stations/蜀山东站.html">蜀山东站</a>、既有安庆西站更名<a href="../stations/怀宁站.html">怀宁站</a>。</li>
 <li>2020 年 12 月 22 日，开通运营，G8311 次 8 时 38 分自合肥南站始发、10 时 10 分到达安庆站。</li>
 <li>2021 年 1 月 20 日，全国铁路调图，每日最高开行动车组 13 对。</li>
 <li>2021 年 12 月 30 日，京港高铁安庆至九江段开通，本线南端贯通。</li>
